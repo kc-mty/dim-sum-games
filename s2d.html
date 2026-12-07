@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>一盅兩件・茶樓益智樂</title>
+    <!-- 引入 Tailwind CSS 以輔助響應式排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Noto Sans TC 繁體中文字型，確保字體清晰圓潤易讀 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 全域設定：暖米色宣紙質感背景、高對比深啡色文字、特大基礎字體 */
+        :root {
+            --bg-paper: #FDF6E7;
+            --bg-card: #FFFDF9;
+            --wood-dark: #5C2C16;
+            --wood-medium: #8B4513;
+            --jade-green: #2E7D5B;
+            --jade-light: #E3F3EC;
+            --tea-gold: #D98A1C;
+            --tea-red: #B8332A;
+            --text-main: #2D180C;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-paper);
+            /* 微妙的宣紙纖維與茶樓窗花底紋 */
+            background-image: 
+                radial-gradient(rgba(139, 69, 19, 0.06) 1px, transparent 0),
+                radial-gradient(rgba(217, 138, 28, 0.05) 1px, transparent 0);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* 懷舊茶樓紅木邊框與立體按鈕質感 */
+        .wood-panel {
+            background: var(--bg-card);
+            border: 4px solid var(--wood-dark);
+            border-radius: 24px;
+            box-shadow: 0 8px 0 rgba(92, 44, 22, 0.25), 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-senior {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-radius: 20px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+            border: 3px solid rgba(0,0,0,0.2);
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        .btn-senior:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.25) !important;
+        }
+
+        .btn-senior:disabled {
+            background: #D5D0C8 !important;
+            color: #7D756D !important;
+            border-color: #B5AEA4 !important;
+            box-shadow: 0 3px 0 #9E978E !important;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary-red {
+            background: linear-gradient(180deg, #D14338 0%, #A82820 100%);
+            color: #FFFFFF;
+            box-shadow: 0 6px 0 #6E1610;
+        }
+
+        .btn-primary-jade {
+            background: linear-gradient(180deg, #37946C 0%, #236649 100%);
+            color: #FFFFFF;
+            box-shadow: 0 6px 0 #15422E;
+        }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #F5B041 0%, #D68910 100%);
+            color: #2D180C;
+            box-shadow: 0 6px 0 #8E5805;
+        }
+
+        .btn-cream {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F3E5CE 100%);
+            color: var(--wood-dark);
+            border: 3px solid var(--wood-medium);
+            box-shadow: 0 5px 0 var(--wood-medium);
+        }
+
+        /* --- 記憶翻牌 (點心對對碰) 3D 翻轉特效 --- */
+        .memory-card {
+            perspective: 1000px;
+            cursor: pointer;
+            aspect-ratio: 4 / 4.3;
+        }
+
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .memory-card.flipped .memory-card-inner,
+        .memory-card.matched .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+
+        /* 卡牌背面：傳統青花瓷/茶樓竹蒸籠質感 */
+        .memory-card-back {
+            background: linear-gradient(135deg, #2E7D5B 0%, #1F5940 100%);
+            border: 4px solid #D98A1C;
+            box-shadow: 0 5px 0 #143D2B;
+            color: #FDF6E7;
+        }
+
+        /* 卡牌正面：白瓷碟質感 */
+        .memory-card-front {
+            background: #FFFFFF;
+            border: 4px solid var(--wood-medium);
+            box-shadow: 0 5px 0 rgba(139, 69, 19, 0.3);
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.matched .memory-card-front {
+            background: #E8F8F0;
+            border-color: #2E7D5B;
+            animation: bounceMatch 0.5s ease;
+        }
+
+        /* --- 三連消棋盤格子樣式 --- */
+        .m3-cell {
+            background: #FFFDF9;
+            border: 3px solid #D5BEA2;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            aspect-ratio: 1 / 1;
+            box-shadow: 0 4px 0 #C4A988;
+        }
+
+        .m3-cell.selected {
+            background: #FFF3C4;
+            border: 4px solid #D98A1C;
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px rgba(217, 138, 28, 0.35), 0 6px 0 #B36B09;
+            z-index: 10;
+        }
+
+        .m3-cell.clearing {
+            animation: popOut 0.38s forwards ease-in;
+        }
+
+        .m3-cell.dropping {
+            animation: dropIn 0.35s cubic-bezier(0.25, 1.35, 0.5, 1);
+        }
+
+        /* 動畫關鍵影格 */
+        @keyframes bounceMatch {
+            0%, 100% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+        }
+
+        @keyframes popOut {
+            0% { transform: scale(1); opacity: 1; }
+            40% { transform: scale(1.22); opacity: 1; background: #FFEAA7; }
+            100% { transform: scale(0.1); opacity: 0; }
+        }
+
+        @keyframes dropIn {
+            0% { transform: translateY(-28px) scale(0.85); opacity: 0.4; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes floatToast {
+            0% { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+            85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -15px) scale(0.95); }
+        }
+
+        .toast-banner {
+            position: fixed;
+            top: 86px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            animation: floatToast 1.8s forwards ease-out;
+            pointer-events: none;
+        }
+
+        /* SVG 點心圖案縮放自適應 */
+        .dimsum-svg {
+            width: 68%;
+            height: 68%;
+            max-width: 72px;
+            max-height: 72px;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+        }
+
+        .m3-cell .dimsum-svg {
+            width: 62%;
+            height: 62%;
+        }
+
+        /* --- 茶樓三連消：循環動畫微示範樣式 --- */
+        .demo-cell {
+            background: #FFFDF9;
+            border: 3px solid #D5BEA2;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1 / 1;
+            transition: transform 0.35s ease, background-color 0.25s ease, border-color 0.25s ease, opacity 0.3s ease;
+            position: relative;
+        }
+
+        .demo-cell.demo-selected {
+            background: #FFF3C4;
+            border-color: #D98A1C;
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px rgba(217, 138, 28, 0.4);
+            z-index: 5;
+        }
+
+        .demo-cell.demo-matched {
+            background: #FFEAA7;
+            border-color: #2E7D5B;
+            transform: scale(1.12);
+            box-shadow: 0 0 12px rgba(46, 125, 91, 0.55);
+        }
+
+        .demo-cell.demo-cleared {
+            transform: scale(0.1);
+            opacity: 0;
+        }
+
+        #demo-pointer {
+            position: absolute;
+            font-size: 2.3rem;
+            pointer-events: none;
+            z-index: 20;
+            transition: left 0.45s cubic-bezier(0.25, 1, 0.5, 1), top 0.45s cubic-bezier(0.25, 1, 0.5, 1), transform 0.15s ease, opacity 0.25s ease;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35));
+            transform: translate(-25%, -15%);
+        }
+
+        #demo-pointer.tapping {
+            transform: translate(-25%, -15%) scale(0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 頂部導覽列（常駐清晰大按鈕） ==================== -->
+    <header class="w-full bg-[#5C2C16] text-[#FDF6E7] px-3 py-3 sm:px-6 shadow-lg border-b-4 border-[#D98A1C] sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- 左側：返回主頁按鈕與標題 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-home" onclick="goHome()" class="btn-senior btn-cream px-3 py-2 sm:px-4 sm:py-2.5 text-lg sm:text-xl hidden" aria-label="返回主頁">
+                    <span>🏠</span>
+                    <span>返回主頁</span>
+                </button>
+                <div id="header-title" class="flex items-center gap-2">
+                    <span class="text-2xl sm:text-3xl">🫖</span>
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-wide text-[#FFE082]">一盅兩件・茶樓益智樂</h1>
+                </div>
+            </div>
+
+            <!-- 右側：聲音開關與玩法說明大按鈕 -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <button id="btn-sound" onclick="toggleSound()" class="btn-senior btn-gold px-3 py-2 sm:px-4 sm:py-2.5 text-lg sm:text-xl" aria-label="切換聲音">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-label">聲音：開</span>
+                </button>
+                <button onclick="openHelpModal()" class="btn-senior btn-cream px-3 py-2 sm:px-4 sm:py-2.5 text-lg sm:text-xl" aria-label="玩法說明">
+                    <span>📖</span>
+                    <span>玩法說明</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 鼓勵語彈出提示條 -->
+    <div id="toast-container"></div>
+
+    <!-- ==================== 主內容區域 ==================== -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3 py-4 sm:px-6 sm:py-6 flex flex-col justify-center">
+
+        <!-- 畫面一：主選單畫面 -->
+        <section id="screen-home" class="wood-panel p-5 sm:p-8 text-center">
+            <div class="mb-6">
+                <div class="inline-block bg-[#FFF3C4] border-2 border-[#D98A1C] text-[#7A4405] px-5 py-1.5 rounded-full text-lg sm:text-xl font-bold mb-3">
+                    ☕ 輕鬆動動腦・開心飲靚茶
+                </div>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-[#5C2C16] mb-3 leading-tight">
+                    今日想玩邊款茶樓遊戲？
+                </h2>
+                <p class="text-xl sm:text-2xl text-[#5C3A21] font-medium">
+                    唔限時間、慢慢玩，點擊下面大按鈕就可以開始！
+                </p>
+            </div>
+
+            <!-- 雙模式特大選擇卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-4">
+                <!-- 模式一：點心對對碰 -->
+                <div class="bg-[#FFF9EE] border-4 border-[#B8332A] rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-md">
+                    <div>
+                        <div class="text-5xl sm:text-6xl mb-3">🎴🥟</div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-[#B8332A] mb-2">點心對對碰</h3>
+                        <p class="text-lg sm:text-xl text-[#3E2414] font-bold mb-4 leading-relaxed">
+                            翻開點心牌，搵出兩張一模一樣嘅點心！鍛鍊好記性！
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <button onclick="startMemoryGame('easy')" class="btn-senior btn-primary-red w-full py-4 px-4 text-xl sm:text-2xl">
+                            <span>🌟 輕鬆玩（12張牌）</span>
+                        </button>
+                        <button onclick="startMemoryGame('hard')" class="btn-senior btn-cream w-full py-3.5 px-4 text-lg sm:text-xl">
+                            <span>🔥 挑戰版（16張牌）</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模式二：茶樓三連消 -->
+                <div class="bg-[#F2FBF7] border-4 border-[#2E7D5B] rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-md">
+                    <div>
+                        <div class="text-5xl sm:text-6xl mb-3">🫖🥧</div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-[#236649] mb-2">茶樓三連消</h3>
+                        <p class="text-lg sm:text-xl text-[#1D3B2E] font-bold mb-4 leading-relaxed">
+                            點選兩個相鄰點心交換位置，排成 3 個一樣就得分過關！
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <button onclick="startMatch3Game()" class="btn-senior btn-primary-jade w-full py-4 px-4 text-xl sm:text-2xl">
+                            <span>🍵 開始飲茶消消樂（90秒）</span>
+                        </button>
+                        <div class="py-2 text-lg text-[#2E7D5B] font-bold">
+                            ⏱️ 限時 90 秒・挑戰最高得分！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 畫面二：點心對對碰（記憶翻牌） -->
+        <section id="screen-memory" class="hidden flex-col gap-4">
+            <!-- 狀態與操作列 -->
+            <div class="wood-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <div class="bg-[#FFF3C4] px-4 py-2 rounded-2xl border-2 border-[#D98A1C]">
+                        <span class="text-lg sm:text-xl font-bold text-[#6E4008]">已配對：</span>
+                        <span id="mem-pairs" class="text-2xl sm:text-3xl font-black text-[#B8332A]">0 / 6</span>
+                    </div>
+                    <div class="bg-[#F4ECE1] px-4 py-2 rounded-2xl border-2 border-[#8B4513]">
+                        <span class="text-lg sm:text-xl font-bold text-[#5C2C16]">翻牌次數：</span>
+                        <span id="mem-moves" class="text-2xl sm:text-3xl font-black text-[#5C2C16]">0</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                    <button id="btn-mem-peek" onclick="peekMemoryCards()" class="btn-senior btn-gold px-4 py-2.5 text-lg sm:text-xl">
+                        <span>👀 偷睇2秒 (剩餘 2 次)</span>
+                    </button>
+                    <button onclick="restartCurrentMemory()" class="btn-senior btn-cream px-4 py-2.5 text-lg sm:text-xl">
+                        <span>🔄 重新洗牌</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 提示指引文字 -->
+            <div id="mem-status-bar" class="text-center bg-[#FFFDF9] border-2 border-[#D5BEA2] rounded-2xl py-2 px-4 text-xl sm:text-2xl font-bold text-[#5C2C16]">
+                請點擊任意一張點心牌翻開！
+            </div>
+
+            <!-- 卡牌網格容器 -->
+            <div id="memory-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-2xl mx-auto">
+                <!-- 由 JS 動態生成卡牌 -->
+            </div>
+        </section>
+
+        <!-- 畫面三：茶樓三連消（點心消消樂） -->
+        <section id="screen-match3" class="hidden flex-col gap-3 sm:gap-4">
+            <!-- 頂部操作指引與重新開局列 -->
+            <div class="wood-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div id="m3-status-bar" class="text-lg sm:text-2xl font-bold text-[#236649] flex-1 text-center sm:text-left">
+                    先點選一個點心，再點選旁邊嘅點心交換！
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 mx-auto sm:ml-auto sm:mr-0">
+                    <button onclick="startMatch3Game()" class="btn-senior btn-cream px-4 py-2.5 text-lg sm:text-xl">
+                        <span>🔄 重新開局</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 棋盤三欄佈局：左邊時間、中間 6x6 棋盤、右邊分數 -->
+            <div class="grid grid-cols-2 lg:grid-cols-[195px_minmax(0,540px)_195px] items-center justify-center gap-3 sm:gap-4 w-full">
+                <!-- 左側：剩餘時間卡片 -->
+                <div id="m3-timer-box" class="wood-panel bg-[#E3F3EC] p-3 sm:p-4 border-[#2E7D5B] text-center flex flex-col justify-center items-center transition-colors order-1 lg:order-1">
+                    <span class="text-lg sm:text-xl font-bold text-[#1B4F39] mb-1">⏱️ 剩餘時間</span>
+                    <span id="m3-timer" class="text-2xl sm:text-3xl font-black text-[#236649] leading-tight">01:30<br class="hidden lg:inline"><span class="text-lg sm:text-xl"> (90秒)</span></span>
+                </div>
+
+                <!-- 中間：6x6 棋盤容器 -->
+                <div class="wood-panel p-2.5 sm:p-4 w-full max-w-[540px] mx-auto bg-[#EAD7BE] col-span-2 lg:col-span-1 order-3 lg:order-2">
+                    <div id="match3-grid" class="grid grid-cols-6 gap-1.5 sm:gap-2.5 w-full">
+                        <!-- 由 JS 動態生成 36 格點心 -->
+                    </div>
+                </div>
+
+                <!-- 右側：目前得分、茶樓稱號與步數卡片 -->
+                <div class="wood-panel bg-[#FFF3C4] p-3 sm:p-4 border-[#D98A1C] text-center flex flex-col justify-center items-center gap-1.5 order-2 lg:order-3">
+                    <div>
+                        <div class="text-lg sm:text-xl font-bold text-[#6E4008]">🏆 目前得分</div>
+                        <div id="m3-score" class="text-3xl sm:text-4xl font-black text-[#B8332A] leading-tight">0</div>
+                    </div>
+                    <div id="m3-rank-badge" class="bg-[#B8332A] text-[#FFE082] px-3 py-1 rounded-xl border-2 border-[#5C2C16] text-base sm:text-lg font-black shadow-sm">
+                        🌱 飲茶新手
+                    </div>
+                    <div class="bg-[#FFFDF9]/80 px-3 py-1 rounded-xl border border-[#8B4513]/40 text-base sm:text-lg font-bold text-[#5C2C16]">
+                        步數：<span id="m3-moves" class="font-black">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 茶樓三連消：開局前說明與動態微示範彈窗 ==================== -->
+    <div id="modal-m3-intro" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="wood-panel max-w-xl w-full p-5 sm:p-7 max-h-[94vh] overflow-y-auto text-center">
+            <div class="inline-block bg-[#E3F3EC] border-2 border-[#2E7D5B] text-[#1B4F39] px-4 py-1 rounded-full text-lg font-bold mb-2">
+                ⏱️ 限時 90 秒挑戰
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black text-[#236649] mb-3">🫖 茶樓三連消・點樣玩？</h2>
+
+            <!-- 簡明規則重點 -->
+            <ul class="text-left bg-[#F2FBF7] border-2 border-[#2E7D5B] rounded-2xl p-4 space-y-2 text-lg sm:text-xl font-bold text-[#1D3B2E] mb-4">
+                <li>1️⃣ 先<strong>點一下</strong>想移動嘅點心，再<strong>點一下</strong>相鄰點心交換。</li>
+                <li>2️⃣ 橫排或直排連成 <strong>3 個一樣</strong>就會自動消除得分！</li>
+                <li>3️⃣ 限時 <strong>90 秒</strong>，每 <strong>500 分</strong>升一級茶樓稱號，撳下面大掣開始計時！</li>
+            </ul>
+
+            <!-- 循環視覺微示範區 (3x3 迷你棋盤 + 手指動畫) -->
+            <div class="bg-[#EAD7BE] border-4 border-[#8B4513] rounded-2xl p-3 sm:p-4 mb-5">
+                <div id="demo-caption" class="text-lg sm:text-xl font-black text-[#5C2C16] mb-2.5 min-h-[1.75rem]">
+                    👀 示範：點選「蝦餃」準備交換...
+                </div>
+                <div id="demo-board-wrap" class="relative w-56 sm:w-64 mx-auto">
+                    <div id="demo-grid" class="grid grid-cols-3 gap-2">
+                        <!-- 由 JS 動態渲染示範格 -->
+                    </div>
+                    <div id="demo-pointer" aria-hidden="true">👆</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="confirmStartMatch3Timer()" class="btn-senior btn-primary-jade px-8 py-4 text-2xl sm:text-3xl flex-1">
+                    <span>▶ 開始計時遊玩</span>
+                </button>
+                <button onclick="cancelMatch3Intro()" class="btn-senior btn-cream px-5 py-4 text-xl">
+                    <span>🏠 返回主頁</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 玩法說明彈窗（圖文並茂特大字） ==================== -->
+    <div id="modal-help" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4">
+        <div class="wood-panel max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b-4 border-[#E6D3B8] pb-4 mb-5">
+                <h2 class="text-3xl sm:text-4xl font-black text-[#5C2C16]">📖 遊戲玩法說明</h2>
+                <button onclick="closeHelpModal()" class="btn-senior btn-primary-red px-4 py-2 text-xl">
+                    ✖ 關閉
+                </button>
+            </div>
+
+            <div class="space-y-6 text-xl sm:text-2xl leading-relaxed">
+                <div class="bg-[#FFF9EE] p-4 sm:p-5 rounded-2xl border-2 border-[#B8332A]">
+                    <h3 class="text-2xl sm:text-3xl font-black text-[#B8332A] mb-2">🎴 玩法一：點心對對碰</h3>
+                    <ul class="list-disc pl-6 space-y-2 font-bold text-[#3E2414]">
+                        <li>每次點擊翻開 <strong>2 張</strong>點心牌。</li>
+                        <li>如果兩張點心<strong>一模一樣</strong>（例如兩籠蝦餃），就配對成功！</li>
+                        <li>唔記得位置？每局有 <strong>2 次</strong>機會按<strong>「👀 偷睇2秒」</strong>幫手！</li>
+                    </ul>
+                </div>
+
+                <div class="bg-[#F2FBF7] p-4 sm:p-5 rounded-2xl border-2 border-[#2E7D5B]">
+                    <h3 class="text-2xl sm:text-3xl font-black text-[#236649] mb-2">🫖 玩法二：茶樓三連消</h3>
+                    <ul class="list-disc pl-6 space-y-2 font-bold text-[#1D3B2E]">
+                        <li>先<strong>點一下</strong>想郁動嘅點心（會發光變大）。</li>
+                        <li>再<strong>點一下</strong>佢上、下、左、右相鄰嘅點心交換位置。</li>
+                        <li>只要橫排或者直排有 <strong>3 個或以上</strong>相同點心，就會自動消除得分！</li>
+                        <li>每局限時 <strong>90 秒</strong>，盡情挑戰最高分數！</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="closeHelpModal()" class="btn-senior btn-primary-jade w-full sm:w-auto px-10 py-4 text-2xl">
+                    👍 我明白啦，開始玩！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 過關祝賀彈窗 ==================== -->
+    <div id="modal-win" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4">
+        <div class="wood-panel max-w-lg w-full p-6 sm:p-8 text-center">
+            <div class="text-6xl sm:text-7xl mb-3">🎉🫖🥟</div>
+            <h2 id="win-title" class="text-3xl sm:text-4xl font-black text-[#B8332A] mb-3">飲飽食醉！好犀利！</h2>
+            <p id="win-message" class="text-xl sm:text-2xl font-bold text-[#4A2511] mb-6 leading-relaxed">
+                您已經成功完成本局挑戰！
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="btn-win-next" onclick="handleWinNext()" class="btn-senior btn-primary-jade px-6 py-4 text-xl sm:text-2xl flex-1">
+                    ▶ 再玩一次
+                </button>
+                <button onclick="closeWinModalAndHome()" class="btn-senior btn-cream px-6 py-4 text-xl sm:text-2xl">
+                    🏠 返回主頁
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JavaScript 核心遊戲與音效邏輯 ==================== -->
+    <script>
+        /**
+         * 1. 點心資料庫：內建高對比度、圓潤清晰的專屬 SVG 圖案與大字標籤
+         * 確保長者即使視力較弱，也能透過形狀、顏色與文字輕鬆區分每一款點心
+         */
+        const DIM_SUM_ITEMS = [
+            {
+                id: 'hargow',
+                name: '蝦餃',
+                color: '#E67E22',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <ellipse cx="50" cy="76" rx="40" ry="12" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
+                        <path d="M18,66 C18,34 82,34 82,66 C82,74 18,74 18,66 Z" fill="#FFF8F0" stroke="#D35400" stroke-width="4"/>
+                        <path d="M26,64 C32,48 68,48 74,64" fill="#FF8A65" opacity="0.65"/>
+                        <path d="M32,42 Q36,54 34,66 M44,39 Q46,54 45,67 M56,39 Q54,54 55,67 M68,42 Q64,54 66,66" stroke="#E67E22" stroke-width="3" fill="none" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'siumai',
+                name: '燒賣',
+                color: '#F1C40F',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <ellipse cx="50" cy="78" rx="38" ry="11" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
+                        <path d="M26,42 L30,72 C30,77 70,77 70,72 L74,42 Z" fill="#F4D03F" stroke="#B7950B" stroke-width="4" stroke-linejoin="round"/>
+                        <ellipse cx="50" cy="42" rx="24" ry="10" fill="#F9E79F" stroke="#B7950B" stroke-width="3"/>
+                        <circle cx="50" cy="41" r="7" fill="#E74C3C"/>
+                        <path d="M38,48 L39,68 M50,50 L50,70 M62,48 L61,68" stroke="#D4AC0D" stroke-width="2.5" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'bun',
+                name: '叉燒包',
+                color: '#C0392B',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <ellipse cx="50" cy="78" rx="40" ry="11" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
+                        <path d="M18,68 C15,40 35,24 50,24 C65,24 85,40 82,68 C82,75 18,75 18,68 Z" fill="#FFFFFF" stroke="#8D6E63" stroke-width="4"/>
+                        <path d="M50,24 L42,42 L50,37 L58,42 Z" fill="#B8332A"/>
+                        <path d="M36,36 Q50,48 64,36" stroke="#A1887F" stroke-width="3" fill="none" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'eggtart',
+                name: '蛋撻',
+                color: '#D98A1C',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <polygon points="18,46 82,46 72,76 28,76" fill="#E59866" stroke="#873600" stroke-width="4" stroke-linejoin="round"/>
+                        <ellipse cx="50" cy="46" rx="34" ry="13" fill="#F8C471" stroke="#873600" stroke-width="4"/>
+                        <ellipse cx="50" cy="46" rx="25" ry="9" fill="#F1C40F"/>
+                        <ellipse cx="43" cy="44" rx="8" ry="3" fill="#FFF9C4" opacity="0.8"/>
+                      </svg>`
+            },
+            {
+                id: 'teapot',
+                name: '普洱壺',
+                color: '#2E7D5B',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <path d="M74,44 C90,44 90,68 72,68" fill="none" stroke="#1E563E" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M26,56 L12,42 L18,38 L30,48" fill="#2E7D5B" stroke="#1E563E" stroke-width="3.5" stroke-linejoin="round"/>
+                        <ellipse cx="50" cy="58" rx="26" ry="21" fill="#2E7D5B" stroke="#1E563E" stroke-width="4"/>
+                        <ellipse cx="50" cy="39" rx="16" ry="6" fill="#52BE80" stroke="#1E563E" stroke-width="3"/>
+                        <circle cx="50" cy="31" r="5" fill="#D98A1C" stroke="#1E563E" stroke-width="2.5"/>
+                      </svg>`
+            },
+            {
+                id: 'cheungfun',
+                name: '腸粉',
+                color: '#8E44AD',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <ellipse cx="50" cy="64" rx="42" ry="20" fill="#FDFEFE" stroke="#5D6D7E" stroke-width="4"/>
+                        <rect x="22" y="48" width="56" height="14" rx="7" fill="#F8F9F9" stroke="#7F8C8D" stroke-width="3"/>
+                        <rect x="24" y="60" width="52" height="14" rx="7" fill="#F8F9F9" stroke="#7F8C8D" stroke-width="3"/>
+                        <path d="M28,55 Q50,62 72,55 M30,67 Q50,74 70,67" stroke="#6E2C00" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <circle cx="42" cy="54" r="2.5" fill="#27AE60"/>
+                        <circle cx="58" cy="66" r="2.5" fill="#27AE60"/>
+                      </svg>`
+            },
+            {
+                id: 'turnipcake',
+                name: '蘿蔔糕',
+                color: '#CA6F1E',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <ellipse cx="50" cy="77" rx="40" ry="11" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
+                        <rect x="22" y="46" width="38" height="24" rx="5" fill="#F9E79F" stroke="#9C640C" stroke-width="3.5"/>
+                        <rect x="40" y="52" width="38" height="24" rx="5" fill="#FCF3CF" stroke="#9C640C" stroke-width="3.5"/>
+                        <path d="M27,54 L36,64 M48,59 L58,69 M64,61 L71,68" stroke="#D35400" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="54" cy="64" r="2.5" fill="#27AE60"/>
+                        <circle cx="66" cy="58" r="2.5" fill="#C0392B"/>
+                      </svg>`
+            },
+            {
+                id: 'phoenixclaw',
+                name: '鳳爪',
+                color: '#A93226',
+                svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
+                        <ellipse cx="50" cy="72" rx="40" ry="16" fill="#FFFDF9" stroke="#6D4C41" stroke-width="4"/>
+                        <path d="M32,68 L48,54 L68,66 M48,54 L48,40 M48,54 L34,46 M48,54 L62,46" stroke="#B03A2E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <circle cx="42" cy="66" r="3" fill="#E74C3C"/>
+                        <circle cx="58" cy="64" r="3" fill="#E74C3C"/>
+                      </svg>`
+            }
+        ];
+
+        const PRAISE_PHRASES = [
+            "好嘢！一盅兩件！",
+            "好記性！叻仔叻女！",
+            "飲杯靚茶，精神爽利！",
+            "眼明手快，真係犀利！",
+            "歎返籠熱辣辣點心！",
+            "好眼力！繼續加油！"
+        ];
+
+        /**
+         * 2. Web Audio API 溫和清脆音效合成器（無需外部音檔）
+         */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.18) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                console.warn('音效播放略過:', e);
+            }
+        }
+
+        const SFX = {
+            click: () => playTone(520, 'sine', 0.1, 0, 0.15),
+            flip: () => playTone(440, 'triangle', 0.12, 0, 0.15),
+            match: () => {
+                playTone(523.25, 'sine', 0.16, 0, 0.2);     // C5
+                playTone(659.25, 'sine', 0.22, 0.11, 0.22); // E5
+            },
+            mismatch: () => {
+                playTone(330, 'sine', 0.15, 0, 0.12);
+                playTone(293.66, 'sine', 0.2, 0.12, 0.12);
+            },
+            win: () => {
+                // 傳統五聲音階喜慶旋律：Do Re Mi Sol La Do
+                const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+                notes.forEach((n, idx) => {
+                    playTone(n, 'triangle', 0.25, idx * 0.11, 0.22);
+                });
+            }
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = '聲音：開';
+                SFX.click();
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = '聲音：關';
+            }
+        }
+
+        /**
+         * 3. 畫面切換與提示橫幅控制
+         */
+        let currentMode = 'home'; // 'home' | 'memory' | 'match3'
+
+        function showScreen(screenName) {
+            currentMode = screenName;
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-memory').classList.add('hidden');
+            document.getElementById('screen-memory').classList.remove('flex');
+            document.getElementById('screen-match3').classList.add('hidden');
+            document.getElementById('screen-match3').classList.remove('flex');
+
+            const btnHome = document.getElementById('btn-home');
+            if (screenName === 'home') {
+                document.getElementById('screen-home').classList.remove('hidden');
+                btnHome.classList.add('hidden');
+                stopMatch3Timer();
+                stopDemoLoop();
+            } else {
+                const target = document.getElementById(`screen-${screenName}`);
+                target.classList.remove('hidden');
+                target.classList.add('flex');
+                btnHome.classList.remove('hidden');
+            }
+        }
+
+        function goHome() {
+            SFX.click();
+            stopMatch3Timer();
+            stopDemoLoop();
+            showScreen('home');
+        }
+
+        function openHelpModal() {
+            SFX.click();
+            const modal = document.getElementById('modal-help');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeHelpModal() {
+            SFX.click();
+            const modal = document.getElementById('modal-help');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(text) {
+            const container = document.getElementById('toast-container');
+            container.innerHTML = '';
+            const banner = document.createElement('div');
+            banner.className = 'toast-banner bg-[#B8332A] text-white border-4 border-[#FFE082] px-6 py-3 rounded-full text-2xl sm:text-3xl font-black shadow-2xl whitespace-nowrap';
+            banner.textContent = `✨ ${text}`;
+            container.appendChild(banner);
+        }
+
+        function getRandomPraise() {
+            return PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+        }
+
+        /**
+         * 4. 模式一：點心對對碰（記憶翻牌配對）
+         */
+        let memState = {
+            difficulty: 'easy', // 'easy' (6 pairs) | 'hard' (8 pairs)
+            cards: [],
+            flippedIndices: [],
+            matchedCount: 0,
+            totalPairs: 6,
+            moves: 0,
+            peeksRemaining: 2,
+            isLocked: false
+        };
+
+        function startMemoryGame(difficulty) {
+            SFX.click();
+            memState.difficulty = difficulty;
+            memState.totalPairs = difficulty === 'easy' ? 6 : 8;
+            memState.matchedCount = 0;
+            memState.moves = 0;
+            memState.flippedIndices = [];
+            memState.peeksRemaining = 2;
+            memState.isLocked = false;
+
+            // 挑選點心並成對洗牌
+            const selectedItems = DIM_SUM_ITEMS.slice(0, memState.totalPairs);
+            const deck = [...selectedItems, ...selectedItems].map((item, index) => ({
+                uid: index,
+                item: item,
+                flipped: false,
+                matched: false
+            }));
+
+            // Fisher-Yates 洗牌演算法
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            memState.cards = deck;
+
+            showScreen('memory');
+            updateMemoryUI();
+            updatePeekButtonUI();
+            renderMemoryGrid();
+            document.getElementById('mem-status-bar').textContent = '請點擊任意一張點心牌翻開！';
+        }
+
+        function restartCurrentMemory() {
+            startMemoryGame(memState.difficulty);
+        }
+
+        function updateMemoryUI() {
+            document.getElementById('mem-pairs').textContent = `${memState.matchedCount} / ${memState.totalPairs}`;
+            document.getElementById('mem-moves').textContent = memState.moves;
+        }
+
+        function updatePeekButtonUI() {
+            const btn = document.getElementById('btn-mem-peek');
+            if (!btn) return;
+            btn.innerHTML = `<span>👀 偷睇2秒 (剩餘 ${memState.peeksRemaining} 次)</span>`;
+            btn.disabled = memState.peeksRemaining <= 0 || memState.isLocked;
+        }
+
+        function renderMemoryGrid() {
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+
+            // 輕鬆版用 3x4 或 4x3，挑戰版用 4x4
+            if (memState.difficulty === 'easy') {
+                grid.className = 'grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-2xl mx-auto';
+            } else {
+                grid.className = 'grid grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-2xl mx-auto';
+            }
+
+            memState.cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `memory-card ${card.flipped ? 'flipped' : ''} ${card.matched ? 'matched' : ''}`;
+                cardEl.setAttribute('data-index', index);
+                cardEl.onclick = () => handleMemoryCardClick(index);
+
+                cardEl.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-card-back">
+                            <span class="text-3xl sm:text-4xl mb-1">🫖</span>
+                            <span class="text-base sm:text-lg font-black tracking-widest text-[#FFE082]">點心牌</span>
+                        </div>
+                        <div class="memory-card-front">
+                            ${card.item.svg}
+                            <span class="text-lg sm:text-2xl font-black mt-1" style="color: ${card.item.color}">${card.item.name}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function handleMemoryCardClick(index) {
+            if (memState.isLocked) return;
+            const card = memState.cards[index];
+            if (card.flipped || card.matched) return;
+
+            SFX.flip();
+            card.flipped = true;
+            memState.flippedIndices.push(index);
+
+            const cardEl = document.querySelector(`.memory-card[data-index="${index}"]`);
+            if (cardEl) cardEl.classList.add('flipped');
+
+            if (memState.flippedIndices.length === 1) {
+                document.getElementById('mem-status-bar').textContent = `翻開咗「${card.item.name}」，請再搵多一張「${card.item.name}」！`;
+            } else if (memState.flippedIndices.length === 2) {
+                memState.moves++;
+                updateMemoryUI();
+                memState.isLocked = true;
+
+                const [idx1, idx2] = memState.flippedIndices;
+                const card1 = memState.cards[idx1];
+                const card2 = memState.cards[idx2];
+
+                if (card1.item.id === card2.item.id) {
+                    // 配對成功
+                    setTimeout(() => {
+                        SFX.match();
+                        card1.matched = true;
+                        card2.matched = true;
+                        memState.matchedCount++;
+                        memState.flippedIndices = [];
+                        memState.isLocked = false;
+                        updateMemoryUI();
+                        updatePeekButtonUI();
+
+                        const el1 = document.querySelector(`.memory-card[data-index="${idx1}"]`);
+                        const el2 = document.querySelector(`.memory-card[data-index="${idx2}"]`);
+                        if (el1) el1.classList.add('matched');
+                        if (el2) el2.classList.add('matched');
+
+                        const praise = getRandomPraise();
+                        showToast(praise);
+                        document.getElementById('mem-status-bar').textContent = `配對成功！${praise}`;
+
+                        // 檢查是否全部配對完成
+                        if (memState.matchedCount === memState.totalPairs) {
+                            setTimeout(() => {
+                                SFX.win();
+                                openWinModal(
+                                    '好記性！全部配對成功！',
+                                    `您總共用了 ${memState.moves} 次翻牌就搵齊晒所有美味點心！`,
+                                    () => startMemoryGame(memState.difficulty)
+                                );
+                            }, 600);
+                        }
+                    }, 350);
+                } else {
+                    // 配對不相同：給予充足時間（1.35秒）讓長者看清楚兩張牌的位置
+                    document.getElementById('mem-status-bar').textContent = '兩張唔一樣喎，記住佢哋嘅位置再試過！';
+                    setTimeout(() => {
+                        SFX.mismatch();
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        memState.flippedIndices = [];
+                        memState.isLocked = false;
+                        updatePeekButtonUI();
+
+                        const el1 = document.querySelector(`.memory-card[data-index="${idx1}"]`);
+                        const el2 = document.querySelector(`.memory-card[data-index="${idx2}"]`);
+                        if (el1) el1.classList.remove('flipped');
+                        if (el2) el2.classList.remove('flipped');
+                        document.getElementById('mem-status-bar').textContent = '請再試過翻開兩張點心牌！';
+                    }, 1350);
+                }
+            }
+        }
+
+        // 貼心「偷睇2秒」功能：每局限用 2 次，將未配對的牌暫時翻開 2.0 秒
+        function peekMemoryCards() {
+            if (memState.isLocked || memState.peeksRemaining <= 0) return;
+            SFX.click();
+            memState.peeksRemaining--;
+            memState.isLocked = true;
+            memState.flippedIndices = [];
+            updatePeekButtonUI();
+
+            const cardEls = document.querySelectorAll('.memory-card');
+            memState.cards.forEach((c, idx) => {
+                if (!c.matched) {
+                    c.flipped = true;
+                    if (cardEls[idx]) cardEls[idx].classList.add('flipped');
+                }
+            });
+
+            document.getElementById('mem-status-bar').textContent = `👀 偷睇時間（2秒）！剩餘 ${memState.peeksRemaining} 次機會...`;
+
+            setTimeout(() => {
+                memState.cards.forEach((c, idx) => {
+                    if (!c.matched) {
+                        c.flipped = false;
+                        if (cardEls[idx]) cardEls[idx].classList.remove('flipped');
+                    }
+                });
+                memState.isLocked = false;
+                updatePeekButtonUI();
+                document.getElementById('mem-status-bar').textContent = '時間到！請點擊點心牌開始配對！';
+            }, 2000);
+        }
+
+        /**
+         * 5. 模式二：茶樓三連消（90秒限時挑戰・每次開局強制顯示說明與動態微示範）
+         */
+        const M3_SIZE = 6;
+        const M3_TYPES = DIM_SUM_ITEMS.slice(0, 5); // 5種最經典易辨認點心：蝦餃、燒賣、叉燒包、蛋撻、普洱壺
+        const M3_ROUND_SECONDS = 90;
+
+        // 按分數設定茶樓稱號等級（每 500 分一級，2500+ 為最高級）
+        const M3_RANKS = [
+            { min: 0,    title: '飲茶新手',     icon: '🌱' },
+            { min: 500,  title: '茶樓熟客',     icon: '🍵' },
+            { min: 1000, title: '點心鑑賞家',   icon: '🥟' },
+            { min: 1500, title: '一盅兩件達人', icon: '🫖' },
+            { min: 2000, title: '茶樓大掌櫃',   icon: '🏮' },
+            { min: 2500, title: '神級飲茶專家', icon: '👑' }
+        ];
+
+        function getMatch3Rank(score) {
+            let current = M3_RANKS[0];
+            for (const rank of M3_RANKS) {
+                if (score >= rank.min) {
+                    current = rank;
+                }
+            }
+            return current;
+        }
+
+        let m3State = {
+            score: 0,
+            moves: 0,
+            timeLeft: M3_ROUND_SECONDS,
+            timerInterval: null,
+            isPlaying: false,
+            board: [], // 6x6 二維陣列存放點心物件
+            selected: null, // { r, c }
+            isBusy: false,
+            currentRankTitle: M3_RANKS[0].title
+        };
+
+        function startMatch3Game() {
+            SFX.click();
+            stopMatch3Timer();
+
+            m3State.score = 0;
+            m3State.moves = 0;
+            m3State.timeLeft = M3_ROUND_SECONDS;
+            m3State.isPlaying = false;
+            m3State.selected = null;
+            m3State.isBusy = false;
+            m3State.currentRankTitle = M3_RANKS[0].title;
+
+            showScreen('match3');
+            initMatch3Board(); // 每次開局或重玩都產生全新隨機棋盤
+            updateMatch3TimerUI();
+            updateMatch3UI();
+            renderMatch3Grid();
+            document.getElementById('m3-status-bar').textContent = '先點選一個點心，再點選旁邊嘅點心交換！';
+
+            // 每次進入或重玩時，先展示說明及循環微示範，點擊後才開始90秒計時
+            openMatch3IntroModal();
+        }
+
+        function openMatch3IntroModal() {
+            const modal = document.getElementById('modal-m3-intro');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            startDemoLoop();
+        }
+
+        function confirmStartMatch3Timer() {
+            SFX.click();
+            stopDemoLoop();
+            const modal = document.getElementById('modal-m3-intro');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+
+            m3State.isPlaying = true;
+            startMatch3Timer();
+        }
+
+        function cancelMatch3Intro() {
+            SFX.click();
+            stopDemoLoop();
+            const modal = document.getElementById('modal-m3-intro');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            goHome();
+        }
+
+        function startMatch3Timer() {
+            stopMatch3Timer();
+            m3State.timerInterval = setInterval(() => {
+                if (!m3State.isPlaying) return;
+                m3State.timeLeft--;
+                updateMatch3TimerUI();
+
+                if (m3State.timeLeft <= 0) {
+                    m3State.timeLeft = 0;
+                    updateMatch3TimerUI();
+                    handleMatch3TimeUp();
+                }
+            }, 1000);
+        }
+
+        function stopMatch3Timer() {
+            if (m3State.timerInterval) {
+                clearInterval(m3State.timerInterval);
+                m3State.timerInterval = null;
+            }
+        }
+
+        function updateMatch3TimerUI() {
+            const mins = String(Math.floor(m3State.timeLeft / 60)).padStart(2, '0');
+            const secs = String(m3State.timeLeft % 60).padStart(2, '0');
+            const timerEl = document.getElementById('m3-timer');
+            const boxEl = document.getElementById('m3-timer-box');
+
+            if (timerEl) {
+                timerEl.innerHTML = `${mins}:${secs}<br class="hidden lg:inline"><span class="text-lg sm:text-xl"> (${m3State.timeLeft}秒)</span>`;
+            }
+            if (boxEl && timerEl) {
+                if (m3State.timeLeft <= 15) {
+                    boxEl.className = 'wood-panel bg-[#FADBD8] p-3 sm:p-4 border-[#B8332A] text-center flex flex-col justify-center items-center transition-colors order-1 lg:order-1';
+                    timerEl.className = 'text-2xl sm:text-3xl font-black text-[#B8332A] leading-tight';
+                } else {
+                    boxEl.className = 'wood-panel bg-[#E3F3EC] p-3 sm:p-4 border-[#2E7D5B] text-center flex flex-col justify-center items-center transition-colors order-1 lg:order-1';
+                    timerEl.className = 'text-2xl sm:text-3xl font-black text-[#236649] leading-tight';
+                }
+            }
+        }
+
+        function handleMatch3TimeUp() {
+            stopMatch3Timer();
+            m3State.isPlaying = false;
+            m3State.selected = null;
+            renderMatch3Grid();
+            SFX.win();
+
+            const finalRank = getMatch3Rank(m3State.score);
+            openWinModal(
+                `⏰ 時間到！榮獲「${finalRank.icon} ${finalRank.title}」`,
+                `好犀利！您在 90 秒內總共攞到 ${m3State.score} 分（行咗 ${m3State.moves} 步），達到「${finalRank.title}」級別！`,
+                () => startMatch3Game(),
+                '▶ 再玩一次'
+            );
+        }
+
+        function initMatch3Board() {
+            // 生成初始 6x6 隨機棋盤，確保開局不會直接有三連且至少有一步可走
+            let valid = false;
+            while (!valid) {
+                m3State.board = Array.from({ length: M3_SIZE }, () => Array(M3_SIZE).fill(null));
+                for (let r = 0; r < M3_SIZE; r++) {
+                    for (let c = 0; c < M3_SIZE; c++) {
+                        let candidates = [...M3_TYPES];
+                        // 避免左邊連續兩個相同
+                        if (c >= 2 && m3State.board[r][c - 1].id === m3State.board[r][c - 2].id) {
+                            candidates = candidates.filter(t => t.id !== m3State.board[r][c - 1].id);
+                        }
+                        // 避免上方連續兩個相同
+                        if (r >= 2 && m3State.board[r - 1][c].id === m3State.board[r - 2][c].id) {
+                            candidates = candidates.filter(t => t.id !== m3State.board[r - 1][c].id);
+                        }
+                        m3State.board[r][c] = candidates[Math.floor(Math.random() * candidates.length)];
+                    }
+                }
+                if (findValidMove() !== null) {
+                    valid = true;
+                }
+            }
+        }
+
+        function updateMatch3UI() {
+            const scoreEl = document.getElementById('m3-score');
+            const movesEl = document.getElementById('m3-moves');
+            if (scoreEl) scoreEl.textContent = m3State.score;
+            if (movesEl) movesEl.textContent = m3State.moves;
+
+            const rank = getMatch3Rank(m3State.score);
+            const badgeEl = document.getElementById('m3-rank-badge');
+            if (badgeEl) {
+                badgeEl.textContent = `${rank.icon} ${rank.title}`;
+            }
+
+            // 檢查是否剛晉升至新稱號
+            if (rank.title !== m3State.currentRankTitle) {
+                m3State.currentRankTitle = rank.title;
+                showToast(`恭喜升級：${rank.icon} ${rank.title}！`);
+            }
+        }
+
+        function renderMatch3Grid(droppingSet = new Set()) {
+            const grid = document.getElementById('match3-grid');
+            grid.innerHTML = '';
+
+            for (let r = 0; r < M3_SIZE; r++) {
+                for (let c = 0; c < M3_SIZE; c++) {
+                    const item = m3State.board[r][c];
+                    const cell = document.createElement('div');
+                    const isSelected = m3State.selected && m3State.selected.r === r && m3State.selected.c === c;
+                    const isDropping = droppingSet.has(`${r},${c}`);
+
+                    cell.className = `m3-cell ${isSelected ? 'selected' : ''} ${isDropping ? 'dropping' : ''}`;
+                    cell.setAttribute('data-r', r);
+                    cell.setAttribute('data-c', c);
+
+                    if (item) {
+                        cell.innerHTML = `
+                            ${item.svg}
+                            <span class="text-xs sm:text-sm font-black leading-none mt-0.5" style="color: ${item.color}">${item.name}</span>
+                        `;
+                    }
+
+                    // 點擊互動（最適合長者單指點擊）
+                    cell.addEventListener('click', () => handleMatch3CellClick(r, c));
+
+                    // 同時支援觸控滑動手勢
+                    addSwipeSupport(cell, r, c);
+
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        // 支援觸控滑動交換相鄰格子
+        function addSwipeSupport(element, r, c) {
+            let startX = 0, startY = 0;
+            element.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            element.addEventListener('touchend', (e) => {
+                if (!m3State.isPlaying || m3State.isBusy || e.changedTouches.length === 0) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                const dy = e.changedTouches[0].clientY - startY;
+                const threshold = 28; // 滑動閾值
+
+                if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+                    let targetR = r, targetC = c;
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        targetC += dx > 0 ? 1 : -1;
+                    } else {
+                        targetR += dy > 0 ? 1 : -1;
+                    }
+                    if (targetR >= 0 && targetR < M3_SIZE && targetC >= 0 && targetC < M3_SIZE) {
+                        attemptSwap(r, c, targetR, targetC);
+                    }
+                }
+            }, { passive: true });
+        }
+
+        function handleMatch3CellClick(r, c) {
+            if (!m3State.isPlaying || m3State.isBusy) return;
+
+            if (!m3State.selected) {
+                SFX.click();
+                m3State.selected = { r, c };
+                renderMatch3Grid();
+                const name = m3State.board[r][c].name;
+                document.getElementById('m3-status-bar').textContent = `已揀選「${name}」，請點選佢旁邊嘅點心交換！`;
+                return;
+            }
+
+            const { r: sr, c: sc } = m3State.selected;
+
+            // 點擊同一格則取消選取
+            if (sr === r && sc === c) {
+                SFX.click();
+                m3State.selected = null;
+                renderMatch3Grid();
+                document.getElementById('m3-status-bar').textContent = '已取消揀選，請點選想移動嘅點心！';
+                return;
+            }
+
+            // 檢查是否為上下左右相鄰格子
+            const isAdjacent = Math.abs(sr - r) + Math.abs(sc - c) === 1;
+            if (!isAdjacent) {
+                // 若點了不相關的另一格，直接改為選取新格子（減少長者誤觸困擾）
+                SFX.click();
+                m3State.selected = { r, c };
+                renderMatch3Grid();
+                const name = m3State.board[r][c].name;
+                document.getElementById('m3-status-bar').textContent = `改為揀選「${name}」，請點選旁邊嘅點心交換！`;
+                return;
+            }
+
+            // 執行交換檢查
+            attemptSwap(sr, sc, r, c);
+        }
+
+        async function attemptSwap(r1, c1, r2, c2) {
+            m3State.isBusy = true;
+            m3State.selected = null;
+
+            // 交換數據
+            const temp = m3State.board[r1][c1];
+            m3State.board[r1][c1] = m3State.board[r2][c2];
+            m3State.board[r2][c2] = temp;
+            renderMatch3Grid();
+
+            const matches = findAllMatches();
+            if (matches.length === 0) {
+                // 無三連，溫和提示並換回來
+                SFX.mismatch();
+                document.getElementById('m3-status-bar').textContent = '呢步未能連成 3 個一樣，換返轉頭再試過！';
+                await sleep(360);
+                m3State.board[r2][c2] = m3State.board[r1][c1];
+                m3State.board[r1][c1] = temp;
+                renderMatch3Grid();
+                m3State.isBusy = false;
+                return;
+            }
+
+            // 有效移動！增加步數並進入連鎖消除循環
+            m3State.moves++;
+            updateMatch3UI();
+            await processMatchCascade(matches);
+
+            // 確保棋盤仍有可行步驟，若無則自動重新洗牌
+            if (findValidMove() === null && m3State.isPlaying) {
+                showToast('點心重新擺位！');
+                await sleep(500);
+                initMatch3Board();
+                renderMatch3Grid();
+            }
+
+            m3State.isBusy = false;
+        }
+
+        async function processMatchCascade(initialMatches) {
+            let currentMatches = initialMatches;
+            let combo = 1;
+
+            while (currentMatches.length > 0) {
+                SFX.match();
+                // 標記消除動畫
+                currentMatches.forEach(({ r, c }) => {
+                    const cell = document.querySelector(`.m3-cell[data-r="${r}"][data-c="${c}"]`);
+                    if (cell) cell.classList.add('clearing');
+                });
+
+                // 計算得分（每個點心 20 分，連鎖額外加分）
+                const gained = currentMatches.length * 20 * combo;
+                m3State.score += gained;
+                updateMatch3UI();
+
+                const praise = combo > 1 ? `連鎖好嘢！+${gained} 分！` : `${getRandomPraise()} +${gained} 分`;
+                showToast(praise);
+                document.getElementById('m3-status-bar').textContent = `🎉 消除成功！獲得 ${gained} 分！`;
+
+                await sleep(380);
+
+                // 清空已消除位置
+                currentMatches.forEach(({ r, c }) => {
+                    m3State.board[r][c] = null;
+                });
+
+                // 點心向下掉落並從頂部補充新點心
+                const droppingSet = new Set();
+                for (let c = 0; c < M3_SIZE; c++) {
+                    let writeRow = M3_SIZE - 1;
+                    for (let r = M3_SIZE - 1; r >= 0; r--) {
+                        if (m3State.board[r][c] !== null) {
+                            if (writeRow !== r) {
+                                m3State.board[writeRow][c] = m3State.board[r][c];
+                                m3State.board[r][c] = null;
+                                droppingSet.add(`${writeRow},${c}`);
+                            }
+                            writeRow--;
+                        }
+                    }
+                    // 頂部空位補上新點心
+                    for (let r = writeRow; r >= 0; r--) {
+                        m3State.board[r][c] = M3_TYPES[Math.floor(Math.random() * M3_TYPES.length)];
+                        droppingSet.add(`${r},${c}`);
+                    }
+                }
+
+                renderMatch3Grid(droppingSet);
+                await sleep(360);
+
+                // 檢查掉落後是否產生新的連鎖三連
+                currentMatches = findAllMatches();
+                combo++;
+            }
+        }
+
+        function findAllMatches() {
+            const matchedSet = new Set();
+
+            // 橫向掃描
+            for (let r = 0; r < M3_SIZE; r++) {
+                let c = 0;
+                while (c < M3_SIZE) {
+                    const current = m3State.board[r][c];
+                    if (!current) {
+                        c++;
+                        continue;
+                    }
+                    let end = c + 1;
+                    while (end < M3_SIZE && m3State.board[r][end] && m3State.board[r][end].id === current.id) {
+                        end++;
+                    }
+                    if (end - c >= 3) {
+                        for (let k = c; k < end; k++) {
+                            matchedSet.add(`${r},${k}`);
+                        }
+                    }
+                    c = end;
+                }
+            }
+
+            // 直向掃描
+            for (let c = 0; c < M3_SIZE; c++) {
+                let r = 0;
+                while (r < M3_SIZE) {
+                    const current = m3State.board[r][c];
+                    if (!current) {
+                        r++;
+                        continue;
+                    }
+                    let end = r + 1;
+                    while (end < M3_SIZE && m3State.board[end][c] && m3State.board[end][c].id === current.id) {
+                        end++;
+                    }
+                    if (end - r >= 3) {
+                        for (let k = r; k < end; k++) {
+                            matchedSet.add(`${k},${c}`);
+                        }
+                    }
+                    r = end;
+                }
+            }
+
+            return Array.from(matchedSet).map(key => {
+                const [r, c] = key.split(',').map(Number);
+                return { r, c };
+            });
+        }
+
+        // 尋找一組可行的交換位置（用於開局與死局檢測）
+        function findValidMove() {
+            const dirs = [[0, 1], [1, 0]];
+            for (let r = 0; r < M3_SIZE; r++) {
+                for (let c = 0; c < M3_SIZE; c++) {
+                    for (const [dr, dc] of dirs) {
+                        const nr = r + dr;
+                        const nc = c + dc;
+                        if (nr < M3_SIZE && nc < M3_SIZE) {
+                            // 模擬交換
+                            const temp = m3State.board[r][c];
+                            m3State.board[r][c] = m3State.board[nr][nc];
+                            m3State.board[nr][nc] = temp;
+
+                            const hasMatch = findAllMatches().length > 0;
+
+                            // 還原
+                            m3State.board[nr][nc] = m3State.board[r][c];
+                            m3State.board[r][c] = temp;
+
+                            if (hasMatch) {
+                                return [{ r, c }, { r: nr, c: nc }];
+                            }
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        /**
+         * 6. 茶樓三連消開局示範動畫循環 (3x3 迷你棋盤 + 手指點擊交換示範)
+         */
+        let demoTimerIds = [];
+        let isDemoRunning = false;
+
+        function stopDemoLoop() {
+            isDemoRunning = false;
+            demoTimerIds.forEach(id => clearTimeout(id));
+            demoTimerIds = [];
+        }
+
+        function scheduleDemo(fn, ms) {
+            const id = setTimeout(() => {
+                if (isDemoRunning) fn();
+            }, ms);
+            demoTimerIds.push(id);
+        }
+
+        function startDemoLoop() {
+            stopDemoLoop();
+            isDemoRunning = true;
+            runDemoCycle();
+        }
+
+        function runDemoCycle() {
+            if (!isDemoRunning) return;
+
+            const hargow = DIM_SUM_ITEMS[0]; // 蝦餃
+            const siumai = DIM_SUM_ITEMS[1]; // 燒賣
+            const bun = DIM_SUM_ITEMS[2];    // 叉燒包
+            const tart = DIM_SUM_ITEMS[3];   // 蛋撻
+
+            // 初始 3x3 陣列：中間一排為 [蝦餃, 燒賣, 蝦餃]，上方中央為 [蝦餃]
+            // 示範將 (0,1) 蝦餃 與 (1,1) 燒賣 交換，令中間橫排連成 3 個蝦餃！
+            const initialCells = [
+                siumai, hargow, bun,
+                hargow, siumai, hargow,
+                bun,    tart,   siumai
+            ];
+
+            const captionEl = document.getElementById('demo-caption');
+            const pointerEl = document.getElementById('demo-pointer');
+
+            function renderDemoCells(cells, selectedIdx = -1, matchedIndices = [], clearedIndices = []) {
+                const grid = document.getElementById('demo-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+                cells.forEach((item, idx) => {
+                    const div = document.createElement('div');
+                    let cls = 'demo-cell';
+                    if (idx === selectedIdx) cls += ' demo-selected';
+                    if (matchedIndices.includes(idx)) cls += ' demo-matched';
+                    if (clearedIndices.includes(idx)) cls += ' demo-cleared';
+                    div.className = cls;
+                    div.setAttribute('data-demo-idx', idx);
+                    div.innerHTML = `
+                        ${item.svg}
+                        <span class="text-xs font-black leading-none" style="color:${item.color}">${item.name}</span>
+                    `;
+                    grid.appendChild(div);
+                });
+            }
+
+            function movePointerToCell(idx, tap = false) {
+                const wrap = document.getElementById('demo-board-wrap');
+                const cell = document.querySelector(`.demo-cell[data-demo-idx="${idx}"]`);
+                if (!wrap || !cell || !pointerEl) return;
+                const wrapRect = wrap.getBoundingClientRect();
+                const cellRect = cell.getBoundingClientRect();
+                const left = (cellRect.left - wrapRect.left) + cellRect.width * 0.62;
+                const top = (cellRect.top - wrapRect.top) + cellRect.height * 0.62;
+                pointerEl.style.opacity = '1';
+                pointerEl.style.left = `${left}px`;
+                pointerEl.style.top = `${top}px`;
+                if (tap) {
+                    pointerEl.classList.add('tapping');
+                    scheduleDemo(() => pointerEl.classList.remove('tapping'), 180);
+                }
+            }
+
+            // 步驟 0：重設初始盤面
+            renderDemoCells(initialCells);
+            if (captionEl) captionEl.textContent = '👀 示範：先點選上面嘅「蝦餃」...';
+            scheduleDemo(() => movePointerToCell(1, false), 80);
+
+            // 步驟 1：手指點擊第 1 格（上方蝦餃）
+            scheduleDemo(() => {
+                movePointerToCell(1, true);
+                renderDemoCells(initialCells, 1);
+                if (captionEl) captionEl.textContent = '👆 再點選下面相鄰嘅「燒賣」交換！';
+            }, 850);
+
+            // 步驟 2：手指移至第 4 格（中央燒賣）並點擊交換
+            scheduleDemo(() => {
+                movePointerToCell(4, false);
+            }, 1550);
+
+            scheduleDemo(() => {
+                movePointerToCell(4, true);
+                const swappedCells = [...initialCells];
+                swappedCells[1] = siumai;
+                swappedCells[4] = hargow;
+                renderDemoCells(swappedCells, -1, [3, 4, 5]);
+                if (captionEl) captionEl.textContent = '✨ 橫排連成 3 個蝦餃，自動消除得分！';
+            }, 2200);
+
+            // 步驟 3：三連消除閃爍消失
+            scheduleDemo(() => {
+                const swappedCells = [...initialCells];
+                swappedCells[1] = siumai;
+                swappedCells[4] = hargow;
+                renderDemoCells(swappedCells, -1, [], [3, 4, 5]);
+                if (pointerEl) pointerEl.style.opacity = '0.35';
+            }, 3200);
+
+            // 步驟 4：循環重播
+            scheduleDemo(() => {
+                runDemoCycle();
+            }, 4300);
+        }
+
+        /**
+         * 7. 過關祝賀彈窗管理
+         */
+        let winNextCallback = null;
+
+        function openWinModal(title, message, nextCallback, nextBtnText = '▶ 再玩一局') {
+            document.getElementById('win-title').textContent = title;
+            document.getElementById('win-message').textContent = message;
+            const nextBtn = document.getElementById('btn-win-next');
+            nextBtn.textContent = nextBtnText;
+            winNextCallback = nextCallback;
+
+            const modal = document.getElementById('modal-win');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function handleWinNext() {
+            SFX.click();
+            const modal = document.getElementById('modal-win');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (typeof winNextCallback === 'function') {
+                winNextCallback();
+            }
+        }
+
+        function closeWinModalAndHome() {
+            SFX.click();
+            const modal = document.getElementById('modal-win');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            goHome();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
