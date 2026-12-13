@@ -198,6 +198,25 @@
             animation: dropIn 0.35s cubic-bezier(0.25, 1.35, 0.5, 1);
         }
 
+        /* 10秒無動作自動發光跳動提示 */
+        .m3-cell.hint-pulse {
+            background: #FFF9C4;
+            border: 4px solid #E67E22;
+            animation: hintGlowBounce 0.9s infinite ease-in-out;
+            z-index: 12;
+        }
+
+        @keyframes hintGlowBounce {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.45), 0 4px 0 #C4A988;
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 18px 6px rgba(241, 196, 15, 0.85), 0 6px 0 #D35400;
+            }
+        }
+
         /* 動畫關鍵影格 */
         @keyframes bounceMatch {
             0%, 100% { transform: rotateY(180deg) scale(1); }
@@ -300,11 +319,11 @@
     <!-- ==================== 頂部導覽列（常駐清晰大按鈕） ==================== -->
     <header class="w-full bg-[#5C2C16] text-[#FDF6E7] px-3 py-3 sm:px-6 shadow-lg border-b-4 border-[#D98A1C] sticky top-0 z-40">
         <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <!-- 左側：返回主頁按鈕與標題 -->
+            <!-- 左側：更換其他遊戲按鈕與標題 -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <button id="btn-home" onclick="goHome()" class="btn-senior btn-cream px-3 py-2 sm:px-4 sm:py-2.5 text-lg sm:text-xl hidden" aria-label="返回主頁">
-                    <span>🏠</span>
-                    <span>返回主頁</span>
+                <button id="btn-home" onclick="requestGoHome()" class="btn-senior btn-cream px-3 py-2 sm:px-4 sm:py-2.5 text-lg sm:text-xl hidden" aria-label="更換其他遊戲">
+                    <span>🔄</span>
+                    <span>更換其他遊戲</span>
                 </button>
                 <div id="header-title" class="flex items-center gap-2">
                     <span class="text-2xl sm:text-3xl">🫖</span>
@@ -373,16 +392,16 @@
                         <div class="text-5xl sm:text-6xl mb-3">🫖🥧</div>
                         <h3 class="text-2xl sm:text-3xl font-black text-[#236649] mb-2">茶樓三連消</h3>
                         <p class="text-lg sm:text-xl text-[#1D3B2E] font-bold mb-4 leading-relaxed">
-                            點選兩個相鄰點心交換位置，排成 3 個一樣就得分過關！
+                            點選兩個相鄰點心交換位置，排成 3 個一樣就得分升級！
                         </p>
                     </div>
                     <div class="space-y-3">
-                        <button onclick="startMatch3Game()" class="btn-senior btn-primary-jade w-full py-4 px-4 text-xl sm:text-2xl">
-                            <span>🍵 開始飲茶消消樂（90秒）</span>
+                        <button onclick="startMatch3Game('relaxed')" class="btn-senior btn-primary-jade w-full py-4 px-4 text-xl sm:text-2xl">
+                            <span>☕ 輕鬆嘆茶版（不限時 慢慢玩）</span>
                         </button>
-                        <div class="py-2 text-lg text-[#2E7D5B] font-bold">
-                            ⏱️ 限時 90 秒・挑戰最高得分！
-                        </div>
+                        <button onclick="startMatch3Game('timed')" class="btn-senior btn-gold w-full py-3.5 px-4 text-lg sm:text-xl">
+                            <span>⏱️ 限時 90 秒挑戰版</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -407,7 +426,7 @@
                     <button id="btn-mem-peek" onclick="peekMemoryCards()" class="btn-senior btn-gold px-4 py-2.5 text-lg sm:text-xl">
                         <span>👀 偷睇2秒 (剩餘 2 次)</span>
                     </button>
-                    <button onclick="restartCurrentMemory()" class="btn-senior btn-cream px-4 py-2.5 text-lg sm:text-xl">
+                    <button onclick="requestRestartMemory()" class="btn-senior btn-cream px-4 py-2.5 text-lg sm:text-xl">
                         <span>🔄 重新洗牌</span>
                     </button>
                 </div>
@@ -433,17 +452,17 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3 mx-auto sm:ml-auto sm:mr-0">
-                    <button onclick="startMatch3Game()" class="btn-senior btn-cream px-4 py-2.5 text-lg sm:text-xl">
+                    <button onclick="requestRestartMatch3()" class="btn-senior btn-cream px-4 py-2.5 text-lg sm:text-xl">
                         <span>🔄 重新開局</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 棋盤三欄佈局：左邊時間、中間 6x6 棋盤、右邊分數 -->
+            <!-- 棋盤三欄佈局：左邊時間/模式、中間 6x6 棋盤、右邊分數 -->
             <div class="grid grid-cols-2 lg:grid-cols-[195px_minmax(0,540px)_195px] items-center justify-center gap-3 sm:gap-4 w-full">
-                <!-- 左側：剩餘時間卡片 -->
+                <!-- 左側：剩餘時間或輕鬆模式卡片 -->
                 <div id="m3-timer-box" class="wood-panel bg-[#E3F3EC] p-3 sm:p-4 border-[#2E7D5B] text-center flex flex-col justify-center items-center transition-colors order-1 lg:order-1">
-                    <span class="text-lg sm:text-xl font-bold text-[#1B4F39] mb-1">⏱️ 剩餘時間</span>
+                    <span id="m3-timer-label" class="text-lg sm:text-xl font-bold text-[#1B4F39] mb-1">⏱️ 剩餘時間</span>
                     <span id="m3-timer" class="text-2xl sm:text-3xl font-black text-[#236649] leading-tight">01:30<br class="hidden lg:inline"><span class="text-lg sm:text-xl"> (90秒)</span></span>
                 </div>
 
@@ -475,16 +494,16 @@
     <!-- ==================== 茶樓三連消：開局前說明與動態微示範彈窗 ==================== -->
     <div id="modal-m3-intro" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-3 sm:p-4">
         <div class="wood-panel max-w-xl w-full p-5 sm:p-7 max-h-[94vh] overflow-y-auto text-center">
-            <div class="inline-block bg-[#E3F3EC] border-2 border-[#2E7D5B] text-[#1B4F39] px-4 py-1 rounded-full text-lg font-bold mb-2">
+            <div id="m3-intro-badge" class="inline-block bg-[#E3F3EC] border-2 border-[#2E7D5B] text-[#1B4F39] px-4 py-1 rounded-full text-lg font-bold mb-2">
                 ⏱️ 限時 90 秒挑戰
             </div>
             <h2 class="text-3xl sm:text-4xl font-black text-[#236649] mb-3">🫖 茶樓三連消・點樣玩？</h2>
 
             <!-- 簡明規則重點 -->
-            <ul class="text-left bg-[#F2FBF7] border-2 border-[#2E7D5B] rounded-2xl p-4 space-y-2 text-lg sm:text-xl font-bold text-[#1D3B2E] mb-4">
+            <ul id="m3-intro-rules" class="text-left bg-[#F2FBF7] border-2 border-[#2E7D5B] rounded-2xl p-4 space-y-2 text-lg sm:text-xl font-bold text-[#1D3B2E] mb-4">
                 <li>1️⃣ 先<strong>點一下</strong>想移動嘅點心，再<strong>點一下</strong>相鄰點心交換。</li>
                 <li>2️⃣ 橫排或直排連成 <strong>3 個一樣</strong>就會自動消除得分！</li>
-                <li>3️⃣ 限時 <strong>90 秒</strong>，每 <strong>500 分</strong>升一級茶樓稱號，撳下面大掣開始計時！</li>
+                <li id="m3-intro-rule-mode">3️⃣ 限時 <strong>90 秒</strong>，每 <strong>500 分</strong>升一級茶樓稱號，撳下面大掣開始計時！</li>
             </ul>
 
             <!-- 循環視覺微示範區 (3x3 迷你棋盤 + 手指動畫) -->
@@ -501,11 +520,30 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <button onclick="confirmStartMatch3Timer()" class="btn-senior btn-primary-jade px-8 py-4 text-2xl sm:text-3xl flex-1">
+                <button id="btn-m3-start-confirm" onclick="confirmStartMatch3Timer()" class="btn-senior btn-primary-jade px-8 py-4 text-2xl sm:text-3xl flex-1">
                     <span>▶ 開始計時遊玩</span>
                 </button>
                 <button onclick="cancelMatch3Intro()" class="btn-senior btn-cream px-5 py-4 text-xl">
-                    <span>🏠 返回主頁</span>
+                    <span>🔄 更換其他遊戲</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 防誤觸二次確認彈窗 ==================== -->
+    <div id="modal-confirm" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="wood-panel max-w-md w-full p-6 sm:p-7 text-center">
+            <div class="text-5xl sm:text-6xl mb-3">🤔🫖</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-[#5C2C16] mb-3">確定要放棄目前進度嗎？</h2>
+            <p id="confirm-message" class="text-lg sm:text-xl font-bold text-[#5C3A21] mb-6 leading-relaxed">
+                離開或重新洗牌後，今局嘅進度同分數將會清空喔！
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="closeConfirmModal()" class="btn-senior btn-primary-jade px-6 py-4 text-xl sm:text-2xl flex-1">
+                    <span>👍 繼續玩</span>
+                </button>
+                <button onclick="executeConfirmAction()" class="btn-senior btn-primary-red px-6 py-4 text-xl sm:text-2xl flex-1">
+                    <span>🚪 確定離開</span>
                 </button>
             </div>
         </div>
@@ -525,19 +563,18 @@
                 <div class="bg-[#FFF9EE] p-4 sm:p-5 rounded-2xl border-2 border-[#B8332A]">
                     <h3 class="text-2xl sm:text-3xl font-black text-[#B8332A] mb-2">🎴 玩法一：點心對對碰</h3>
                     <ul class="list-disc pl-6 space-y-2 font-bold text-[#3E2414]">
-                        <li>每次點擊翻開 <strong>2 張</strong>點心牌。</li>
-                        <li>如果兩張點心<strong>一模一樣</strong>（例如兩籠蝦餃），就配對成功！</li>
-                        <li>唔記得位置？每局有 <strong>2 次</strong>機會按<strong>「👀 偷睇2秒」</strong>幫手！</li>
+                        <li>每局開始時會先亮牌 <strong>3 秒</strong>，幫您記住點心位置。</li>
+                        <li>每次點擊翻開 <strong>2 張</strong>點心牌，搵出<strong>一模一樣</strong>嘅點心就配對成功！</li>
+                        <li>唔記得位置？每局仲有 <strong>2 次</strong>機會按<strong>「👀 偷睇2秒」</strong>幫手！</li>
                     </ul>
                 </div>
 
                 <div class="bg-[#F2FBF7] p-4 sm:p-5 rounded-2xl border-2 border-[#2E7D5B]">
                     <h3 class="text-2xl sm:text-3xl font-black text-[#236649] mb-2">🫖 玩法二：茶樓三連消</h3>
                     <ul class="list-disc pl-6 space-y-2 font-bold text-[#1D3B2E]">
-                        <li>先<strong>點一下</strong>想郁動嘅點心（會發光變大）。</li>
-                        <li>再<strong>點一下</strong>佢上、下、左、右相鄰嘅點心交換位置。</li>
-                        <li>只要橫排或者直排有 <strong>3 個或以上</strong>相同點心，就會自動消除得分！</li>
-                        <li>每局限時 <strong>90 秒</strong>，盡情挑戰最高分數！</li>
+                        <li>可自由選擇<strong>「輕鬆嘆茶版（不限時）」</strong>或<strong>「限時 90 秒挑戰版」</strong>。</li>
+                        <li>先<strong>點一下</strong>想郁動嘅點心，再<strong>點一下</strong>相鄰點心交換位置，排成 <strong>3 個一樣</strong>即消除得分！</li>
+                        <li>如果搵唔到步數，過 <strong>10 秒</strong>點心會自動發光跳動提示您！</li>
                     </ul>
                 </div>
             </div>
@@ -555,15 +592,15 @@
         <div class="wood-panel max-w-lg w-full p-6 sm:p-8 text-center">
             <div class="text-6xl sm:text-7xl mb-3">🎉🫖🥟</div>
             <h2 id="win-title" class="text-3xl sm:text-4xl font-black text-[#B8332A] mb-3">飲飽食醉！好犀利！</h2>
-            <p id="win-message" class="text-xl sm:text-2xl font-bold text-[#4A2511] mb-6 leading-relaxed">
+            <div id="win-message" class="text-xl sm:text-2xl font-bold text-[#4A2511] mb-6 leading-relaxed">
                 您已經成功完成本局挑戰！
-            </p>
+            </div>
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
                 <button id="btn-win-next" onclick="handleWinNext()" class="btn-senior btn-primary-jade px-6 py-4 text-xl sm:text-2xl flex-1">
                     ▶ 再玩一次
                 </button>
                 <button onclick="closeWinModalAndHome()" class="btn-senior btn-cream px-6 py-4 text-xl sm:text-2xl">
-                    🏠 返回主頁
+                    🔄 更換其他遊戲
                 </button>
             </div>
         </div>
@@ -695,9 +732,22 @@
                 }
             }
             if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
+                audioCtx.resume().catch(() => {});
             }
         }
+
+        // 手機瀏覽器音效自動播放解鎖：玩家首次點擊或觸碰畫面任何位置時，於背景靜默解鎖 AudioContext
+        function unlockAudioOnFirstInteraction() {
+            initAudio();
+            if (audioCtx && audioCtx.state === 'running') {
+                document.removeEventListener('pointerdown', unlockAudioOnFirstInteraction);
+                document.removeEventListener('touchstart', unlockAudioOnFirstInteraction);
+                document.removeEventListener('click', unlockAudioOnFirstInteraction);
+            }
+        }
+        document.addEventListener('pointerdown', unlockAudioOnFirstInteraction, { passive: true });
+        document.addEventListener('touchstart', unlockAudioOnFirstInteraction, { passive: true });
+        document.addEventListener('click', unlockAudioOnFirstInteraction, { passive: true });
 
         function playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.18) {
             if (!soundEnabled) return;
@@ -774,7 +824,9 @@
             if (screenName === 'home') {
                 document.getElementById('screen-home').classList.remove('hidden');
                 btnHome.classList.add('hidden');
+                clearMemoryTimers();
                 stopMatch3Timer();
+                stopMatch3IdleHint();
                 stopDemoLoop();
             } else {
                 const target = document.getElementById(`screen-${screenName}`);
@@ -784,9 +836,61 @@
             }
         }
 
+        // 二次確認彈窗邏輯（防止長者誤觸離開或重洗）
+        let pendingConfirmAction = null;
+
+        function openConfirmModal(message, onConfirm) {
+            SFX.click();
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmAction = onConfirm;
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            SFX.click();
+            pendingConfirmAction = null;
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeConfirmAction() {
+            SFX.click();
+            const action = pendingConfirmAction;
+            pendingConfirmAction = null;
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (typeof action === 'function') {
+                action();
+            }
+        }
+
+        function hasActiveGameProgress() {
+            if (currentMode === 'memory') {
+                return (memState.moves > 0 || memState.matchedCount > 0) && memState.matchedCount < memState.totalPairs;
+            }
+            if (currentMode === 'match3') {
+                return m3State.isPlaying && (m3State.moves > 0 || m3State.score > 0);
+            }
+            return false;
+        }
+
+        function requestGoHome() {
+            if (hasActiveGameProgress()) {
+                openConfirmModal('離開後，今局嘅進度同分數將會清空，確定要更換其他遊戲嗎？', () => goHome());
+            } else {
+                goHome();
+            }
+        }
+
         function goHome() {
             SFX.click();
+            clearMemoryTimers();
             stopMatch3Timer();
+            stopMatch3IdleHint();
             stopDemoLoop();
             showScreen('home');
         }
@@ -829,25 +933,38 @@
             totalPairs: 6,
             moves: 0,
             peeksRemaining: 2,
-            isLocked: false
+            isLocked: false,
+            activeTimers: []
         };
+
+        function clearMemoryTimers() {
+            memState.activeTimers.forEach(id => clearTimeout(id));
+            memState.activeTimers = [];
+        }
+
+        function scheduleMemory(fn, ms) {
+            const id = setTimeout(fn, ms);
+            memState.activeTimers.push(id);
+            return id;
+        }
 
         function startMemoryGame(difficulty) {
             SFX.click();
+            clearMemoryTimers();
             memState.difficulty = difficulty;
             memState.totalPairs = difficulty === 'easy' ? 6 : 8;
             memState.matchedCount = 0;
             memState.moves = 0;
             memState.flippedIndices = [];
             memState.peeksRemaining = 2;
-            memState.isLocked = false;
+            memState.isLocked = true; // 開局先亮牌 3 秒期間鎖定點擊
 
-            // 挑選點心並成對洗牌
+            // 挑選點心並成對洗牌（開局先全部正面展示 3 秒）
             const selectedItems = DIM_SUM_ITEMS.slice(0, memState.totalPairs);
             const deck = [...selectedItems, ...selectedItems].map((item, index) => ({
                 uid: index,
                 item: item,
-                flipped: false,
+                flipped: true,
                 matched: false
             }));
 
@@ -862,7 +979,38 @@
             updateMemoryUI();
             updatePeekButtonUI();
             renderMemoryGrid();
-            document.getElementById('mem-status-bar').textContent = '請點擊任意一張點心牌翻開！';
+
+            // 開局 3 秒記憶倒數提示（不扣偷睇次數）
+            document.getElementById('mem-status-bar').textContent = '👀 記住點心位置喔！3 秒後開始...';
+            scheduleMemory(() => {
+                if (currentMode === 'memory' && memState.isLocked) {
+                    document.getElementById('mem-status-bar').textContent = '👀 記住點心位置喔！2 秒後開始...';
+                }
+            }, 1000);
+            scheduleMemory(() => {
+                if (currentMode === 'memory' && memState.isLocked) {
+                    document.getElementById('mem-status-bar').textContent = '👀 記住點心位置喔！1 秒後開始...';
+                }
+            }, 2000);
+            scheduleMemory(() => {
+                if (currentMode !== 'memory') return;
+                const cardEls = document.querySelectorAll('.memory-card');
+                memState.cards.forEach((c, idx) => {
+                    c.flipped = false;
+                    if (cardEls[idx]) cardEls[idx].classList.remove('flipped');
+                });
+                memState.isLocked = false;
+                updatePeekButtonUI();
+                document.getElementById('mem-status-bar').textContent = '請點擊任意一張點心牌翻開！';
+            }, 3000);
+        }
+
+        function requestRestartMemory() {
+            if (hasActiveGameProgress()) {
+                openConfirmModal('重新洗牌將會清空今局進度，確定要重新開始嗎？', () => restartCurrentMemory());
+            } else {
+                restartCurrentMemory();
+            }
         }
 
         function restartCurrentMemory() {
@@ -962,9 +1110,14 @@
                         if (memState.matchedCount === memState.totalPairs) {
                             setTimeout(() => {
                                 SFX.win();
+                                const rating = memState.moves <= memState.totalPairs + 3 ? '超強記憶王' : '心水清茶客';
                                 openWinModal(
                                     '好記性！全部配對成功！',
-                                    `您總共用了 ${memState.moves} 次翻牌就搵齊晒所有美味點心！`,
+                                    `<div class="bg-[#FFF9EE] border-2 border-[#D98A1C] rounded-2xl p-4 space-y-1.5 text-left sm:text-center">
+                                        <div>🎴 配對成功：<strong>${memState.totalPairs} 對點心</strong></div>
+                                        <div>🏅 獲頒稱號：<strong>【${rating}】</strong></div>
+                                        <div>👆 總翻牌數：<strong>${memState.moves} 次</strong></div>
+                                    </div>`,
                                     () => startMemoryGame(memState.difficulty)
                                 );
                             }, 600);
@@ -973,7 +1126,7 @@
                 } else {
                     // 配對不相同：給予充足時間（1.35秒）讓長者看清楚兩張牌的位置
                     document.getElementById('mem-status-bar').textContent = '兩張唔一樣喎，記住佢哋嘅位置再試過！';
-                    setTimeout(() => {
+                    scheduleMemory(() => {
                         SFX.mismatch();
                         card1.flipped = false;
                         card2.flipped = false;
@@ -991,44 +1144,66 @@
             }
         }
 
-        // 貼心「偷睇2秒」功能：每局限用 2 次，將未配對的牌暫時翻開 2.0 秒
+        // 貼心「偷睇2秒」功能：觸發前先蓋回目前單張翻開的牌；2秒後僅蓋回尚未配對成功的牌
         function peekMemoryCards() {
             if (memState.isLocked || memState.peeksRemaining <= 0) return;
             SFX.click();
             memState.peeksRemaining--;
             memState.isLocked = true;
-            memState.flippedIndices = [];
             updatePeekButtonUI();
 
             const cardEls = document.querySelectorAll('.memory-card');
-            memState.cards.forEach((c, idx) => {
-                if (!c.matched) {
-                    c.flipped = true;
-                    if (cardEls[idx]) cardEls[idx].classList.add('flipped');
-                }
-            });
 
-            document.getElementById('mem-status-bar').textContent = `👀 偷睇時間（2秒）！剩餘 ${memState.peeksRemaining} 次機會...`;
-
-            setTimeout(() => {
-                memState.cards.forEach((c, idx) => {
-                    if (!c.matched) {
-                        c.flipped = false;
+            // 步驟 1：若有單張已翻開但未配對的牌，先蓋回避免狀態衝突
+            let hadSingleFlipped = false;
+            if (memState.flippedIndices.length > 0) {
+                hadSingleFlipped = true;
+                memState.flippedIndices.forEach(idx => {
+                    if (!memState.cards[idx].matched) {
+                        memState.cards[idx].flipped = false;
                         if (cardEls[idx]) cardEls[idx].classList.remove('flipped');
                     }
                 });
-                memState.isLocked = false;
-                updatePeekButtonUI();
-                document.getElementById('mem-status-bar').textContent = '時間到！請點擊點心牌開始配對！';
-            }, 2000);
+                memState.flippedIndices = [];
+            }
+
+            const revealAllUnmatched = () => {
+                memState.cards.forEach((c, idx) => {
+                    if (!c.matched) {
+                        c.flipped = true;
+                        if (cardEls[idx]) cardEls[idx].classList.add('flipped');
+                    }
+                });
+
+                document.getElementById('mem-status-bar').textContent = `👀 偷睇時間（2秒）！剩餘 ${memState.peeksRemaining} 次機會...`;
+
+                scheduleMemory(() => {
+                    memState.cards.forEach((c, idx) => {
+                        if (!c.matched) {
+                            c.flipped = false;
+                            if (cardEls[idx]) cardEls[idx].classList.remove('flipped');
+                        }
+                    });
+                    memState.isLocked = false;
+                    updatePeekButtonUI();
+                    document.getElementById('mem-status-bar').textContent = '時間到！請點擊點心牌開始配對！';
+                }, 2000);
+            };
+
+            if (hadSingleFlipped) {
+                scheduleMemory(revealAllUnmatched, 220);
+            } else {
+                revealAllUnmatched();
+            }
         }
 
         /**
-         * 5. 模式二：茶樓三連消（90秒限時挑戰・每次開局強制顯示說明與動態微示範）
+         * 5. 模式二：茶樓三連消（支援「輕鬆嘆茶版不限時」與「限時90秒挑戰版」）
          */
         const M3_SIZE = 6;
         const M3_TYPES = DIM_SUM_ITEMS.slice(0, 5); // 5種最經典易辨認點心：蝦餃、燒賣、叉燒包、蛋撻、普洱壺
         const M3_ROUND_SECONDS = 90;
+        const M3_IDLE_HINT_MS = 10000; // 10秒無動作自動發光跳動提示
 
         // 按分數設定茶樓稱號等級（每 500 分一級，2500+ 為最高級）
         const M3_RANKS = [
@@ -1051,10 +1226,13 @@
         }
 
         let m3State = {
+            mode: 'timed', // 'relaxed' (不限時慢慢玩) | 'timed' (限時90秒)
             score: 0,
             moves: 0,
             timeLeft: M3_ROUND_SECONDS,
             timerInterval: null,
+            idleHintTimer: null,
+            hintCells: [],
             isPlaying: false,
             board: [], // 6x6 二維陣列存放點心物件
             selected: null, // { r, c }
@@ -1062,9 +1240,13 @@
             currentRankTitle: M3_RANKS[0].title
         };
 
-        function startMatch3Game() {
+        function startMatch3Game(mode) {
             SFX.click();
+            if (mode) {
+                m3State.mode = mode;
+            }
             stopMatch3Timer();
+            stopMatch3IdleHint();
 
             m3State.score = 0;
             m3State.moves = 0;
@@ -1072,20 +1254,48 @@
             m3State.isPlaying = false;
             m3State.selected = null;
             m3State.isBusy = false;
+            m3State.hintCells = [];
             m3State.currentRankTitle = M3_RANKS[0].title;
 
             showScreen('match3');
-            initMatch3Board(); // 每次開局或重玩都產生全新隨機棋盤
+            initMatch3Board(); // 每次開局或重玩都產生全新隨機棋盤（過濾開局三連並保證有步可走）
             updateMatch3TimerUI();
             updateMatch3UI();
             renderMatch3Grid();
-            document.getElementById('m3-status-bar').textContent = '先點選一個點心，再點選旁邊嘅點心交換！';
 
-            // 每次進入或重玩時，先展示說明及循環微示範，點擊後才開始90秒計時
+            // 教學彈窗未關閉前先隱藏背景提示列，並鎖定棋盤點擊
+            const statusBar = document.getElementById('m3-status-bar');
+            statusBar.textContent = '請先按下方綠色按鈕開始遊戲！';
+            statusBar.classList.add('opacity-60');
+
+            // 每次進入或重玩時，先展示說明及循環微示範，點擊後才啟動操作與計時
             openMatch3IntroModal();
         }
 
+        function requestRestartMatch3() {
+            if (hasActiveGameProgress()) {
+                openConfirmModal('重新開局將會清空目前得分與步數，確定要重新開始嗎？', () => startMatch3Game(m3State.mode));
+            } else {
+                startMatch3Game(m3State.mode);
+            }
+        }
+
         function openMatch3IntroModal() {
+            const isRelaxed = m3State.mode === 'relaxed';
+            const badgeEl = document.getElementById('m3-intro-badge');
+            const ruleModeEl = document.getElementById('m3-intro-rule-mode');
+            const startBtnEl = document.getElementById('btn-m3-start-confirm');
+
+            if (isRelaxed) {
+                badgeEl.textContent = '☕ 輕鬆嘆茶版（不限時・慢慢玩）';
+                ruleModeEl.innerHTML = '3️⃣ <strong>唔限時間</strong>，每 <strong>500 分</strong>升一級茶樓稱號，撳下面大掣開始遊戲！';
+                startBtnEl.innerHTML = '<span>▶ 開始輕鬆遊玩</span>';
+            } else {
+                badgeEl.textContent = '⏱️ 限時 90 秒挑戰版';
+                ruleModeEl.innerHTML = '3️⃣ 限時 <strong>90 秒</strong>，每 <strong>500 分</strong>升一級茶樓稱號，撳下面大掣開始計時！';
+                startBtnEl.innerHTML = '<span>▶ 開始計時遊玩</span>';
+            }
+
             const modal = document.getElementById('modal-m3-intro');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1099,8 +1309,16 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
 
+            // 教學彈窗關閉後才解除背景提示列鎖定並啟動操作
+            const statusBar = document.getElementById('m3-status-bar');
+            statusBar.classList.remove('opacity-60');
+            statusBar.textContent = '先點選一個點心，再點選旁邊嘅點心交換！';
+
             m3State.isPlaying = true;
-            startMatch3Timer();
+            if (m3State.mode === 'timed') {
+                startMatch3Timer();
+            }
+            resetMatch3IdleHint();
         }
 
         function cancelMatch3Intro() {
@@ -1112,8 +1330,38 @@
             goHome();
         }
 
+        // 10秒無動作自動發光跳動提示管理
+        function stopMatch3IdleHint() {
+            if (m3State.idleHintTimer) {
+                clearTimeout(m3State.idleHintTimer);
+                m3State.idleHintTimer = null;
+            }
+            if (m3State.hintCells.length > 0) {
+                m3State.hintCells = [];
+                document.querySelectorAll('.m3-cell.hint-pulse').forEach(el => el.classList.remove('hint-pulse'));
+            }
+        }
+
+        function resetMatch3IdleHint() {
+            stopMatch3IdleHint();
+            if (!m3State.isPlaying) return;
+            m3State.idleHintTimer = setTimeout(() => {
+                if (!m3State.isPlaying || m3State.isBusy) return;
+                const move = findValidMove();
+                if (move) {
+                    m3State.hintCells = move;
+                    move.forEach(({ r, c }) => {
+                        const cell = document.querySelector(`.m3-cell[data-r="${r}"][data-c="${c}"]`);
+                        if (cell) cell.classList.add('hint-pulse');
+                    });
+                    document.getElementById('m3-status-bar').textContent = '💡 試試移動閃閃發光嘅點心啦！';
+                }
+            }, M3_IDLE_HINT_MS);
+        }
+
         function startMatch3Timer() {
             stopMatch3Timer();
+            if (m3State.mode !== 'timed') return;
             m3State.timerInterval = setInterval(() => {
                 if (!m3State.isPlaying) return;
                 m3State.timeLeft--;
@@ -1135,10 +1383,25 @@
         }
 
         function updateMatch3TimerUI() {
-            const mins = String(Math.floor(m3State.timeLeft / 60)).padStart(2, '0');
-            const secs = String(m3State.timeLeft % 60).padStart(2, '0');
+            const labelEl = document.getElementById('m3-timer-label');
             const timerEl = document.getElementById('m3-timer');
             const boxEl = document.getElementById('m3-timer-box');
+
+            if (m3State.mode === 'relaxed') {
+                if (labelEl) labelEl.textContent = '☕ 遊玩模式';
+                if (timerEl) {
+                    timerEl.innerHTML = `輕鬆嘆茶<br class="hidden lg:inline"><span class="text-lg sm:text-xl"> (不限時)</span>`;
+                }
+                if (boxEl && timerEl) {
+                    boxEl.className = 'wood-panel bg-[#E3F3EC] p-3 sm:p-4 border-[#2E7D5B] text-center flex flex-col justify-center items-center transition-colors order-1 lg:order-1';
+                    timerEl.className = 'text-2xl sm:text-3xl font-black text-[#236649] leading-tight';
+                }
+                return;
+            }
+
+            if (labelEl) labelEl.textContent = '⏱️ 剩餘時間';
+            const mins = String(Math.floor(m3State.timeLeft / 60)).padStart(2, '0');
+            const secs = String(m3State.timeLeft % 60).padStart(2, '0');
 
             if (timerEl) {
                 timerEl.innerHTML = `${mins}:${secs}<br class="hidden lg:inline"><span class="text-lg sm:text-xl"> (${m3State.timeLeft}秒)</span>`;
@@ -1156,6 +1419,7 @@
 
         function handleMatch3TimeUp() {
             stopMatch3Timer();
+            stopMatch3IdleHint();
             m3State.isPlaying = false;
             m3State.selected = null;
             renderMatch3Grid();
@@ -1163,9 +1427,13 @@
 
             const finalRank = getMatch3Rank(m3State.score);
             openWinModal(
-                `⏰ 時間到！榮獲「${finalRank.icon} ${finalRank.title}」`,
-                `好犀利！您在 90 秒內總共攞到 ${m3State.score} 分（行咗 ${m3State.moves} 步），達到「${finalRank.title}」級別！`,
-                () => startMatch3Game(),
+                '⏰ 時間到！茶樓結算成績',
+                `<div class="bg-[#FFF9EE] border-2 border-[#D98A1C] rounded-2xl p-4 space-y-2 text-left sm:text-center">
+                    <div>🏆 本局總得分：<strong>${m3State.score} 分</strong></div>
+                    <div>🎖️ 獲得稱號：<strong>【${finalRank.icon} ${finalRank.title}】</strong></div>
+                    <div>👣 總移動步數：<strong>${m3State.moves} 步</strong></div>
+                </div>`,
+                () => startMatch3Game(m3State.mode),
                 '▶ 再玩一次'
             );
         }
@@ -1224,8 +1492,9 @@
                     const cell = document.createElement('div');
                     const isSelected = m3State.selected && m3State.selected.r === r && m3State.selected.c === c;
                     const isDropping = droppingSet.has(`${r},${c}`);
+                    const isHinted = m3State.hintCells.some(h => h.r === r && h.c === c);
 
-                    cell.className = `m3-cell ${isSelected ? 'selected' : ''} ${isDropping ? 'dropping' : ''}`;
+                    cell.className = `m3-cell ${isSelected ? 'selected' : ''} ${isDropping ? 'dropping' : ''} ${isHinted ? 'hint-pulse' : ''}`;
                     cell.setAttribute('data-r', r);
                     cell.setAttribute('data-c', c);
 
@@ -1279,6 +1548,7 @@
 
         function handleMatch3CellClick(r, c) {
             if (!m3State.isPlaying || m3State.isBusy) return;
+            resetMatch3IdleHint();
 
             if (!m3State.selected) {
                 SFX.click();
@@ -1317,6 +1587,7 @@
         }
 
         async function attemptSwap(r1, c1, r2, c2) {
+            stopMatch3IdleHint();
             m3State.isBusy = true;
             m3State.selected = null;
 
@@ -1336,6 +1607,7 @@
                 m3State.board[r1][c1] = temp;
                 renderMatch3Grid();
                 m3State.isBusy = false;
+                resetMatch3IdleHint();
                 return;
             }
 
@@ -1344,15 +1616,17 @@
             updateMatch3UI();
             await processMatchCascade(matches);
 
-            // 確保棋盤仍有可行步驟，若無則自動重新洗牌
+            // 每次掉落後自動偵測是否無步可走，若死局則自動洗牌並提示
             if (findValidMove() === null && m3State.isPlaying) {
-                showToast('點心重新擺位！');
-                await sleep(500);
+                showToast('無步可走，茶樓幫您免費重新洗牌！');
+                document.getElementById('m3-status-bar').textContent = '🔄 無步可走，茶樓幫您免費重新洗牌！';
+                await sleep(750);
                 initMatch3Board();
                 renderMatch3Grid();
             }
 
             m3State.isBusy = false;
+            resetMatch3IdleHint();
         }
 
         async function processMatchCascade(initialMatches) {
@@ -1625,7 +1899,7 @@
 
         function openWinModal(title, message, nextCallback, nextBtnText = '▶ 再玩一局') {
             document.getElementById('win-title').textContent = title;
-            document.getElementById('win-message').textContent = message;
+            document.getElementById('win-message').innerHTML = message;
             const nextBtn = document.getElementById('btn-win-next');
             nextBtn.textContent = nextBtnText;
             winNextCallback = nextCallback;
