@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>懷舊歲月疊疊樂</title>
+  <style>
+    /* 全局防誤觸與長者友善高對比基礎設定 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      /* 懷舊香港復古米黃羊皮紙漸變背景 */
+      background: radial-gradient(circle at top, #fdf8ec 0%, #f4e6cc 58%, #e4cfa9 100%);
+      color: #3e200d;
+    }
+
+    /* 主容器：完整自適應手機與 iPad 螢幕，零捲軸 */
+    .retro-app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 12px 12px;
+      gap: 6px;
+    }
+
+    /* 頂部懷舊冰室/士多招牌與關卡進度列 */
+    .top-header {
+      background: #fffdf8;
+      border: 4px solid #7c4a21;
+      border-radius: 22px;
+      padding: 8px 14px;
+      box-shadow: 0 5px 14px rgba(124, 74, 33, 0.18), inset 0 0 0 2px #f3e2c3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      font-size: clamp(28px, 5.5vw, 38px);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(20px, 4.5vw, 30px);
+      font-weight: 900;
+      color: #9b2c2c;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-pill {
+      background: #fef3c7;
+      border: 3px solid #b45309;
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: clamp(15px, 3.2vw, 20px);
+      font-weight: 900;
+      color: #78350f;
+      white-space: nowrap;
+    }
+
+    .badge-pill.jade {
+      background: #e6f4ea;
+      border-color: #1e6b52;
+      color: #134e3a;
+    }
+
+    /* 中央多層疊牌區 */
+    .board-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .board-stage {
+      position: relative;
+      width: min(94vw, 430px);
+      height: min(48dvh, 430px);
+      aspect-ratio: 1 / 1;
+    }
+
+    /* 單張懷舊物件疊牌按鈕 */
+    .tile-btn {
+      position: absolute;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  filter 0.2s ease;
+      padding: 2px;
+    }
+
+    /* 可點擊的頂層亮牌（復古象牙白瓷底 + 翡翠/陶紅邊框感） */
+    .tile-btn.unblocked {
+      background: linear-gradient(180deg, #ffffff 0%, #fffcf2 80%, #f9edd2 100%);
+      border: 4px solid #b45309;
+      box-shadow: 0 6px 0 #7c3a12, 0 8px 14px rgba(62, 32, 13, 0.24);
+      cursor: pointer;
+    }
+
+    .tile-btn.unblocked:active {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 3px 0 #7c3a12;
+    }
+
+    /* 被上層牌壓住的下層暗牌 */
+    .tile-btn.blocked {
+      background: #9c8c7a;
+      border: 4px solid #5e5042;
+      box-shadow: 0 5px 0 #3f352b;
+      cursor: not-allowed;
+      filter: brightness(0.7);
+    }
+
+    .tile-emoji {
+      font-size: clamp(28px, 6.4vw, 42px);
+      line-height: 1.05;
+      pointer-events: none;
+    }
+
+    .tile-label {
+      font-size: clamp(12px, 2.5vw, 15px);
+      font-weight: 900;
+      color: #3e200d;
+      line-height: 1.05;
+      margin-top: 2px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .tile-btn.blocked .tile-label {
+      color: #241910;
+    }
+
+    /* 臨時備用區（「移出三張」存放處） */
+    .holding-shelf {
+      width: 100%;
+      min-height: 54px;
+      background: rgba(255, 253, 248, 0.88);
+      border: 3px dashed #9b2c2c;
+      border-radius: 18px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .holding-hint {
+      font-size: clamp(15px, 3vw, 19px);
+      font-weight: 800;
+      color: #7c3a12;
+    }
+
+    .holding-tile {
+      background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+      border: 3px solid #b45309;
+      border-radius: 14px;
+      padding: 3px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 900;
+      color: #3e200d;
+      box-shadow: 0 4px 0 #7c3a12;
+      cursor: pointer;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .holding-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7c3a12;
+    }
+
+    .holding-tile span.h-name {
+      font-size: clamp(14px, 2.8vw, 17px);
+    }
+
+    /* 底部 7 格復古柚木三消卡槽 */
+    .tray-section {
+      background: linear-gradient(180deg, #7c3a12 0%, #5c280b 100%);
+      border: 5px solid #381605;
+      border-radius: 22px;
+      padding: 8px 8px 10px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 6px;
+      color: #fef3c7;
+      font-size: clamp(15px, 3.1vw, 19px);
+      font-weight: 900;
+    }
+
+    .tray-warning {
+      color: #fde047;
+      animation: pulseWarn 0.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .tray-slots {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: clamp(4px, 1.2vw, 8px);
+    }
+
+    .tray-slot {
+      aspect-ratio: 1 / 1.14;
+      background: rgba(56, 22, 5, 0.58);
+      border: 3px dashed #d97706;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .tray-slot.filled {
+      background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 4px 0 #92400e;
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tray-slot.matching {
+      background: #fef08a;
+      border-color: #dc2626;
+      transform: scale(1.1);
+      box-shadow: 0 0 16px #fde047;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.65); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .tray-emoji {
+      font-size: clamp(23px, 5.2vw, 34px);
+      line-height: 1.05;
+    }
+
+    .tray-name {
+      font-size: clamp(10px, 2.1vw, 13px);
+      font-weight: 900;
+      color: #3e200d;
+      line-height: 1;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    /* 底部三大救場道具按鈕 */
+    .helper-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .helper-btn {
+      background: linear-gradient(180deg, #fffdf8 0%, #fde68a 100%);
+      border: 4px solid #92400e;
+      border-radius: 20px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #78350f;
+      transition: transform 0.14s ease;
+    }
+
+    .helper-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #78350f;
+    }
+
+    .helper-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 #78350f;
+    }
+
+    .helper-icon {
+      font-size: clamp(22px, 4.5vw, 28px);
+      line-height: 1.1;
+    }
+
+    .helper-text {
+      font-size: clamp(16px, 3.4vw, 21px);
+      font-weight: 900;
+      color: #3e200d;
+      white-space: nowrap;
+    }
+
+    /* 飄浮誇獎大字氣泡 */
+    .float-toast {
+      position: fixed;
+      left: 50%;
+      top: 38%;
+      transform: translate(-50%, -50%);
+      z-index: 60;
+      background: linear-gradient(180deg, #fffdf8 0%, #fef08a 100%);
+      border: 5px solid #9b2c2c;
+      border-radius: 24px;
+      padding: 10px 24px;
+      font-size: clamp(26px, 5.5vw, 38px);
+      font-weight: 900;
+      color: #9b2c2c;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: toastUp 1.05s ease-out forwards;
+    }
+
+    @keyframes toastUp {
+      0% { opacity: 0; transform: translate(-50%, -15%) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, -68%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -90%) scale(0.95); }
+    }
+
+    /* 過關與卡槽滿救場彈窗 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(42, 20, 8, 0.66);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #fffdf8;
+      border: 6px solid #9b2c2c;
+      border-radius: 32px;
+      padding: 26px 20px;
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-emojis {
+      font-size: clamp(44px, 9vw, 60px);
+      line-height: 1.1;
+    }
+
+    .modal-title {
+      font-size: clamp(28px, 5.8vw, 40px);
+      font-weight: 900;
+      color: #9b2c2c;
+      line-height: 1.2;
+    }
+
+    .modal-desc {
+      font-size: clamp(19px, 3.8vw, 24px);
+      font-weight: 800;
+      color: #5c2d0c;
+      line-height: 1.4;
+    }
+
+    .modal-btn-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .primary-modal-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+      color: #fef08a;
+      border: 4px solid #7f1d1d;
+      border-radius: 24px;
+      padding: 16px 18px;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #7f1d1d;
+    }
+
+    .primary-modal-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #7f1d1d;
+    }
+
+    .secondary-modal-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #422006;
+      border: 4px solid #854d0e;
+      border-radius: 24px;
+      padding: 14px 18px;
+      font-size: clamp(22px, 4.5vw, 28px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #854d0e;
+    }
+
+    .secondary-modal-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #854d0e;
+    }
+  </style>
+</head>
+<body>
+  <div class="retro-app">
+    <!-- 頂部懷舊招牌與關卡資訊 -->
+    <header class="top-header">
+      <div class="brand-group">
+        <span class="brand-icon" aria-hidden="true">📻</span>
+        <h1 class="brand-title">懷舊歲月疊疊樂</h1>
+      </div>
+      <div class="status-group">
+        <div class="badge-pill" id="levelPill">第1關：初試身手</div>
+        <div class="badge-pill jade" id="remainPill">剩餘：12 張</div>
+      </div>
+    </header>
+
+    <!-- 中央多層疊牌舞台 -->
+    <main class="board-wrapper">
+      <div class="board-stage" id="boardStage" aria-label="懷舊物件疊牌區"></div>
+    </main>
+
+    <!-- 備用暫存區（「移出三張」存放處） -->
+    <section class="holding-shelf" id="holdingShelf" aria-label="備用暫存區">
+      <span class="holding-hint">🧺 備用架：卡槽快滿時點下方「移出三張」暫存</span>
+    </section>
+
+    <!-- 底部 7 格柚木三消卡槽 -->
+    <section class="tray-section" aria-label="三消卡槽">
+      <div class="tray-header">
+        <span>湊齊 3 張相同懷舊物件自動消除</span>
+        <span id="trayStatusText">卡槽：0 / 7</span>
+      </div>
+      <div class="tray-slots" id="traySlots">
+        <div class="tray-slot"></div>
+        <div class="tray-slot"></div>
+        <div class="tray-slot"></div>
+        <div class="tray-slot"></div>
+        <div class="tray-slot"></div>
+        <div class="tray-slot"></div>
+        <div class="tray-slot"></div>
+      </div>
+    </section>
+
+    <!-- 底部三大救場道具按鈕 -->
+    <footer class="helper-bar">
+      <button type="button" class="helper-btn" id="moveOutBtn">
+        <span class="helper-icon">⬆️</span>
+        <span class="helper-text">移出三張</span>
+      </button>
+      <button type="button" class="helper-btn" id="undoBtn">
+        <span class="helper-icon">↩️</span>
+        <span class="helper-text">撤回一步</span>
+      </button>
+      <button type="button" class="helper-btn" id="shuffleBtn">
+        <span class="helper-icon">🔀</span>
+        <span class="helper-text">洗牌重排</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 過關 / 卡槽滿救場彈窗 -->
+  <div class="modal-overlay hidden" id="gameModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-emojis" id="modalEmojis">📻☎️📺🎉</div>
+      <h2 class="modal-title" id="modalTitle">恭喜過關！</h2>
+      <p class="modal-desc" id="modalDesc">所有懷舊老物件都收齊啦！</p>
+      <div class="modal-btn-group" id="modalBtnGroup"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 12 款純香港懷舊老物件圖庫（圖文 100% 精準對應，絕無麻將或誤導圖示）
+      const RETRO_ITEMS = [
+        { id: 'radio', emoji: '📻', name: '收音機' },
+        { id: 'phone', emoji: '☎️', name: '撥盤電話' },
+        { id: 'cassette', emoji: '📼', name: '錄音帶' },
+        { id: 'tv', emoji: '📺', name: '黑白電視' },
+        { id: 'camera', emoji: '📷', name: '膠卷相機' },
+        { id: 'clock', emoji: '⏰', name: '老式鬧鐘' },
+        { id: 'lantern', emoji: '🏮', name: '紅燈籠' },
+        { id: 'bicycle', emoji: '🚲', name: '鳳凰單車' },
+        { id: 'teapot', emoji: '🫖', name: '紫砂茶壺' },
+        { id: 'fan', emoji: '🪭', name: '大葵扇' },
+        { id: 'lamp', emoji: '🕯️', name: '煤油燭台' },
+        { id: 'yarn', emoji: '🧶', name: '織毛衣線球' }
+      ];
+
+      // 三關名稱與難度配置
+      const LEVEL_META = {
+        1: { title: '第1關：初試身手', typeCount: 4 },
+        2: { title: '第2關：歲月留聲', typeCount: 8 },
+        3: { title: '第3關：黃金年代', typeCount: 12 }
+      };
+
+      // 溫暖懷舊誇獎語錄
+      const PRAISES = ['好記性！', '真係叻！', '懷舊滿分！', '好眼力！', '經典重現！'];
+
+      // 遊戲狀態
+      let currentLevel = 1;
+      let boardTiles = [];     // 場上疊牌：{ uid, item, x, y, w, h, z, removed }
+      let trayTiles = [];      // 底部卡槽牌（最多 7 張）
+      let holdingTiles = [];   // 上方備用區牌（移出三張暫存處）
+      let undoHistory = [];    // 撤回歷史紀錄
+      let isAnimating = false;
+      let audioCtx = null;
+
+      // DOM 元素綁定
+      const levelPillEl = document.getElementById('levelPill');
+      const remainPillEl = document.getElementById('remainPill');
+      const boardStageEl = document.getElementById('boardStage');
+      const holdingShelfEl = document.getElementById('holdingShelf');
+      const trayStatusTextEl = document.getElementById('trayStatusText');
+      const traySlotsEl = document.getElementById('traySlots');
+      const moveOutBtn = document.getElementById('moveOutBtn');
+      const undoBtn = document.getElementById('undoBtn');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const gameModalEl = document.getElementById('gameModal');
+      const modalEmojisEl = document.getElementById('modalEmojis');
+      const modalTitleEl = document.getElementById('modalTitle');
+      const modalDescEl = document.getElementById('modalDesc');
+      const modalBtnGroupEl = document.getElementById('modalBtnGroup');
+
+      // 安全 Web Audio 音效合成（完整 try/catch 保護，靜音或受限瀏覽器絕不報錯）
+      function playSafeSound(notes) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          const now = audioCtx.currentTime;
+          notes.forEach(function (n) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = n.type || 'sine';
+            osc.frequency.setValueAtTime(n.freq, now + n.delay);
+            gain.gain.setValueAtTime(0.001, now + n.delay);
+            gain.gain.linearRampToValueAtTime(0.2, now + n.delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + n.delay + n.dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + n.delay);
+            osc.stop(now + n.delay + n.dur + 0.03);
+          });
+        } catch (err) {
+          // 忽略音訊錯誤，保證遊戲 100% 順暢
+        }
+      }
+
+      // 顯示飄浮提示大字
+      function showToast(text) {
+        const toast = document.createElement('div');
+        toast.className = 'float-toast';
+        toast.textContent = text;
+        document.body.appendChild(toast);
+        setTimeout(function () {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 1060);
+      }
+
+      // 洗牌函數
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      // 生成各關卡的多層座標佈局（嚴格 12 / 24 / 36 張，交錯疊壓）
+      function buildLevelLayout(level) {
+        const slots = [];
+        const w = 19.0; // 單張牌寬度 (%)
+        const h = 20.0; // 單張牌高度 (%)
+
+        if (level === 1) {
+          // 第 1 關（初試身手）：2 層、共 12 張（4 組三消）
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 3; c++) {
+              slots.push({ x: 15 + c * 25, y: 23 + r * 30, w: w, h: h, z: 0 });
+            }
+          }
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 3; c++) {
+              slots.push({ x: 21 + c * 25, y: 30 + r * 30, w: w, h: h, z: 1 });
+            }
+          }
+        } else if (level === 2) {
+          // 第 2 關（歲月留聲）：4 層交錯、共 24 張（8 組三消）
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              slots.push({ x: 12 + c * 27, y: 11 + r * 27, w: w, h: h, z: 0 });
+            }
+          }
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 3; c++) {
+              slots.push({ x: 18 + c * 24, y: 20 + r * 32, w: w, h: h, z: 1 });
+            }
+          }
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 2; c++) {
+              slots.push({ x: 24 + c * 31, y: 15 + r * 25, w: w, h: h, z: 2 });
+            }
+          }
+          slots.push({ x: 21, y: 38, w: w, h: h, z: 3 });
+          slots.push({ x: 40.5, y: 34, w: w, h: h, z: 3 });
+          slots.push({ x: 60, y: 38, w: w, h: h, z: 3 });
+        } else {
+          // 第 3 關（黃金年代）：5 層交錯、共 36 張（12 組三消）
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 4; c++) {
+              slots.push({ x: 6 + c * 23, y: 9 + r * 28, w: w, h: h, z: 0 });
+            }
+          }
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              slots.push({ x: 14 + c * 26, y: 14 + r * 26, w: w, h: h, z: 1 });
+            }
+          }
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 2; c++) {
+              slots.push({ x: 24 + c * 33, y: 18 + r * 24, w: w, h: h, z: 2 });
+            }
+          }
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 3; c++) {
+              slots.push({ x: 19 + c * 22, y: 27 + r * 24, w: w, h: h, z: 3 });
+            }
+          }
+          slots.push({ x: 20, y: 40, w: w, h: h, z: 4 });
+          slots.push({ x: 40.5, y: 36, w: w, h: h, z: 4 });
+          slots.push({ x: 61, y: 40, w: w, h: h, z: 4 });
+        }
+
+        return slots;
+      }
+
+      // 判斷某張牌是否被更高層的未移除牌遮擋
+      function isTileBlocked(target) {
+        if (target.removed) return true;
+        const margin = 2.2;
+        for (let i = 0; i < boardTiles.length; i++) {
+          const other = boardTiles[i];
+          if (other.removed || other.z <= target.z) continue;
+          const overlapX =
+            target.x + margin < other.x + other.w - margin &&
+            target.x + target.w - margin > other.x + margin;
+          const overlapY =
+            target.y + margin < other.y + other.h - margin &&
+            target.y + target.h - margin > other.y + margin;
+          if (overlapX && overlapY) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // 初始化關卡（嚴格以 3 的倍數成組生成，保證 100% 可解）
+      function initLevel(level) {
+        currentLevel = level;
+        gameModalEl.classList.add('hidden');
+        trayTiles = [];
+        holdingTiles = [];
+        undoHistory = [];
+        isAnimating = false;
+
+        const meta = LEVEL_META[level] || LEVEL_META[3];
+        const layoutSlots = buildLevelLayout(level);
+        const totalTriplets = Math.floor(layoutSlots.length / 3);
+        const usedSlots = layoutSlots.slice(0, totalTriplets * 3);
+
+        // 挑選對應數量的懷舊物件並按 3 張一組生成
+        const chosenItems = shuffleArray(RETRO_ITEMS).slice(0, meta.typeCount);
+        let deck = [];
+        for (let t = 0; t < totalTriplets; t++) {
+          const item = chosenItems[t % chosenItems.length];
+          deck.push(item, item, item);
+        }
+        deck = shuffleArray(deck);
+
+        boardTiles = usedSlots.map(function (slot, idx) {
+          return {
+            uid: 'retro_tile_' + idx,
+            item: deck[idx],
+            x: slot.x,
+            y: slot.y,
+            w: slot.w,
+            h: slot.h,
+            z: slot.z,
+            removed: false
+          };
+        });
+
+        renderAll();
+      }
+
+      // 渲染整個畫面
+      function renderAll() {
+        const meta = LEVEL_META[currentLevel] || LEVEL_META[3];
+        const remainingBoard = boardTiles.filter(function (t) { return !t.removed; }).length;
+        const totalLeft = remainingBoard + trayTiles.length + holdingTiles.length;
+
+        levelPillEl.textContent = meta.title;
+        remainPillEl.textContent = '剩餘：' + totalLeft + ' 張';
+
+        // 1. 渲染中央多層疊牌
+        boardStageEl.innerHTML = '';
+        boardTiles.forEach(function (tile) {
+          if (tile.removed) return;
+          const blocked = isTileBlocked(tile);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tile-btn ' + (blocked ? 'blocked' : 'unblocked');
+          btn.style.left = tile.x + '%';
+          btn.style.top = tile.y + '%';
+          btn.style.width = tile.w + '%';
+          btn.style.height = tile.h + '%';
+          btn.style.zIndex = String(10 + tile.z);
+          btn.disabled = blocked;
+          btn.setAttribute('aria-label', tile.item.name + (blocked ? '（被壓住）' : ''));
+
+          btn.innerHTML =
+            '<span class="tile-emoji">' + tile.item.emoji + '</span>' +
+            '<span class="tile-label">' + tile.item.name + '</span>';
+
+          if (!blocked) {
+            btn.addEventListener('click', function () {
+              handlePickBoardTile(tile.uid);
+            });
+          }
+
+          boardStageEl.appendChild(btn);
+        });
+
+        // 2. 渲染上方臨時備用區（「移出三張」存放處）
+        holdingShelfEl.innerHTML = '';
+        if (holdingTiles.length === 0) {
+          const hintSpan = document.createElement('span');
+          hintSpan.className = 'holding-hint';
+          hintSpan.textContent = '🧺 備用架：卡槽快滿時點下方「移出三張」暫存';
+          holdingShelfEl.appendChild(hintSpan);
+        } else {
+          holdingTiles.forEach(function (hTile, idx) {
+            const hBtn = document.createElement('button');
+            hBtn.type = 'button';
+            hBtn.className = 'holding-tile';
+            hBtn.setAttribute('aria-label', '取回備用牌 ' + hTile.item.name);
+            hBtn.innerHTML =
+              '<span>' + hTile.item.emoji + '</span>' +
+              '<span class="h-name">' + hTile.item.name + '</span>';
+            hBtn.addEventListener('click', function () {
+              handlePickHoldingTile(idx);
+            });
+            holdingShelfEl.appendChild(hBtn);
+          });
+        }
+
+        // 3. 渲染底部 7 格卡槽
+        const slotEls = traySlotsEl.children;
+        for (let i = 0; i < 7; i++) {
+          const slotEl = slotEls[i];
+          slotEl.className = 'tray-slot';
+          slotEl.innerHTML = '';
+          if (i < trayTiles.length) {
+            const entry = trayTiles[i];
+            slotEl.classList.add('filled');
+            if (entry.matching) {
+              slotEl.classList.add('matching');
+            }
+            slotEl.innerHTML =
+              '<span class="tray-emoji">' + entry.item.emoji + '</span>' +
+              '<span class="tray-name">' + entry.item.name + '</span>';
+          }
+        }
+
+        trayStatusTextEl.textContent = '卡槽：' + trayTiles.length + ' / 7';
+        if (trayTiles.length >= 5) {
+          trayStatusTextEl.classList.add('tray-warning');
+        } else {
+          trayStatusTextEl.classList.remove('tray-warning');
+        }
+
+        // 4. 更新三大道具按鈕狀態
+        moveOutBtn.disabled = trayTiles.length === 0 || holdingTiles.length >= 6 || isAnimating;
+        undoBtn.disabled = undoHistory.length === 0 || isAnimating;
+        shuffleBtn.disabled = remainingBoard <= 1 || isAnimating;
+      }
+
+      // 儲存撤回快照
+      function saveUndoSnapshot() {
+        undoHistory.push({
+          boardRemovedIds: boardTiles.filter(function (t) { return t.removed; }).map(function (t) { return t.uid; }),
+          trayTiles: trayTiles.map(function (t) { return { uid: t.uid, item: t.item }; }),
+          holdingTiles: holdingTiles.map(function (t) { return { uid: t.uid, item: t.item }; })
+        });
+        if (undoHistory.length > 20) {
+          undoHistory.shift();
+        }
+      }
+
+      // 加入卡槽並自動與同類懷舊物件歸類、檢查三消
+      function insertIntoTrayAndCheck(tileObj) {
+        let insertIndex = trayTiles.length;
+        for (let i = trayTiles.length - 1; i >= 0; i--) {
+          if (trayTiles[i].item.id === tileObj.item.id) {
+            insertIndex = i + 1;
+            break;
+          }
+        }
+        trayTiles.splice(insertIndex, 0, tileObj);
+        renderAll();
+
+        const counts = {};
+        trayTiles.forEach(function (t) {
+          counts[t.item.id] = (counts[t.item.id] || 0) + 1;
+        });
+
+        let matchedItemId = null;
+        Object.keys(counts).forEach(function (id) {
+          if (counts[id] >= 3) {
+            matchedItemId = id;
+          }
+        });
+
+        if (matchedItemId) {
+          isAnimating = true;
+          let highlighted = 0;
+          trayTiles.forEach(function (t) {
+            if (t.item.id === matchedItemId && highlighted < 3) {
+              t.matching = true;
+              highlighted++;
+            }
+          });
+          renderAll();
+
+          playSafeSound([
+            { freq: 587.33, delay: 0, dur: 0.22 },
+            { freq: 783.99, delay: 0.09, dur: 0.25 },
+            { freq: 1046.50, delay: 0.18, dur: 0.42 }
+          ]);
+
+          const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+          showToast(praise + ' ' + tileObj.item.emoji);
+
+          setTimeout(function () {
+            let removedCount = 0;
+            trayTiles = trayTiles.filter(function (t) {
+              if (t.item.id === matchedItemId && removedCount < 3) {
+                removedCount++;
+                return false;
+              }
+              return true;
+            });
+            undoHistory = [];
+            isAnimating = false;
+            renderAll();
+            checkVictoryOrFull();
+          }, 340);
+        } else {
+          checkVictoryOrFull();
+        }
+      }
+
+      // 點選場上亮牌
+      function handlePickBoardTile(uid) {
+        if (isAnimating || trayTiles.length >= 7) return;
+        const tile = boardTiles.find(function (t) { return t.uid === uid; });
+        if (!tile || tile.removed || isTileBlocked(tile)) return;
+
+        saveUndoSnapshot();
+        tile.removed = true;
+        playSafeSound([{ freq: 523.25, delay: 0, dur: 0.15 }]);
+
+        insertIntoTrayAndCheck({
+          uid: tile.uid,
+          item: tile.item
+        });
+      }
+
+      // 點選上方備用區的牌取回卡槽
+      function handlePickHoldingTile(holdingIndex) {
+        if (isAnimating || trayTiles.length >= 7) return;
+        const hTile = holdingTiles[holdingIndex];
+        if (!hTile) return;
+
+        saveUndoSnapshot();
+        holdingTiles.splice(holdingIndex, 1);
+        playSafeSound([{ freq: 587.33, delay: 0, dur: 0.15 }]);
+
+        insertIntoTrayAndCheck({
+          uid: hTile.uid,
+          item: hTile.item
+        });
+      }
+
+      // 道具 1：「⬆️ 移出三張」
+      function handleMoveOutThree() {
+        if (isAnimating || trayTiles.length === 0) return;
+        if (holdingTiles.length >= 6) {
+          showToast('備用架已滿，先湊齊三張消除吧！');
+          return;
+        }
+
+        const countToMove = Math.min(3, trayTiles.length, 6 - holdingTiles.length);
+        const moved = trayTiles.splice(0, countToMove);
+        moved.forEach(function (entry) {
+          holdingTiles.push({ uid: entry.uid, item: entry.item });
+        });
+
+        undoHistory = [];
+        playSafeSound([
+          { freq: 440, delay: 0, dur: 0.16, type: 'triangle' },
+          { freq: 659.25, delay: 0.1, dur: 0.22, type: 'triangle' }
+        ]);
+        showToast('已將 ' + countToMove + ' 張移到備用架！');
+        renderAll();
+      }
+
+      // 道具 2：「↩️ 撤回一步」
+      function handleUndo() {
+        if (isAnimating || undoHistory.length === 0) return;
+        const lastState = undoHistory.pop();
+
+        const removedSet = new Set(lastState.boardRemovedIds);
+        boardTiles.forEach(function (t) {
+          t.removed = removedSet.has(t.uid);
+        });
+        trayTiles = lastState.trayTiles.map(function (t) {
+          return { uid: t.uid, item: t.item };
+        });
+        holdingTiles = lastState.holdingTiles.map(function (t) {
+          return { uid: t.uid, item: t.item };
+        });
+
+        playSafeSound([{ freq: 392.00, delay: 0, dur: 0.18, type: 'triangle' }]);
+        showToast('已撤回上一步！');
+        renderAll();
+      }
+
+      // 道具 3：「🔀 洗牌重排」
+      function handleShuffleBoard() {
+        if (isAnimating) return;
+        const activeTiles = boardTiles.filter(function (t) { return !t.removed; });
+        if (activeTiles.length <= 1) return;
+
+        const shuffledItems = shuffleArray(activeTiles.map(function (t) { return t.item; }));
+        activeTiles.forEach(function (t, idx) {
+          t.item = shuffledItems[idx];
+        });
+
+        playSafeSound([
+          { freq: 523.25, delay: 0, dur: 0.12 },
+          { freq: 659.25, delay: 0.08, dur: 0.12 },
+          { freq: 783.99, delay: 0.16, dur: 0.2 }
+        ]);
+        showToast('🔀 已為您重新洗牌！');
+        renderAll();
+      }
+
+      // 檢查過關或卡槽已滿
+      function checkVictoryOrFull() {
+        const remainingBoard = boardTiles.filter(function (t) { return !t.removed; }).length;
+        if (remainingBoard === 0 && trayTiles.length === 0 && holdingTiles.length === 0) {
+          playSafeSound([
+            { freq: 523.25, delay: 0.0, dur: 0.25, type: 'triangle' },
+            { freq: 659.25, delay: 0.12, dur: 0.25, type: 'triangle' },
+            { freq: 783.99, delay: 0.24, dur: 0.25, type: 'triangle' },
+            { freq: 1046.50, delay: 0.36, dur: 0.65, type: 'triangle' }
+          ]);
+
+          const meta = LEVEL_META[currentLevel] || LEVEL_META[3];
+          modalEmojisEl.textContent = '📻☎️📺🎉';
+          modalTitleEl.textContent = meta.title + ' 過關！';
+          modalDescEl.textContent = currentLevel < 3
+            ? '所有懷舊老物件都收齊啦，準備挑戰下一關嗎？'
+            : '太厲害啦！您已經通關全部懷舊歲月關卡！';
+
+          modalBtnGroupEl.innerHTML = '';
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'primary-modal-btn';
+          nextBtn.textContent = currentLevel < 3 ? '下一關 👉' : '再玩一局（黃金年代）🔄';
+          nextBtn.addEventListener('click', function () {
+            initLevel(currentLevel < 3 ? currentLevel + 1 : 3);
+          });
+          modalBtnGroupEl.appendChild(nextBtn);
+
+          gameModalEl.classList.remove('hidden');
+          return;
+        }
+
+        if (trayTiles.length >= 7) {
+          playSafeSound([{ freq: 311.13, delay: 0, dur: 0.3, type: 'triangle' }]);
+          modalEmojisEl.textContent = '🧺💡📻';
+          modalTitleEl.textContent = '卡槽滿了喔！';
+          modalDescEl.textContent = '別擔心，可以把前 3 張懷舊物件先移到備用架繼續玩，或重新挑戰本關！';
+
+          modalBtnGroupEl.innerHTML = '';
+
+          if (holdingTiles.length <= 3) {
+            const rescueBtn = document.createElement('button');
+            rescueBtn.type = 'button';
+            rescueBtn.className = 'primary-modal-btn';
+            rescueBtn.textContent = '⬆️ 移出三張繼續玩';
+            rescueBtn.addEventListener('click', function () {
+              gameModalEl.classList.add('hidden');
+              handleMoveOutThree();
+            });
+            modalBtnGroupEl.appendChild(rescueBtn);
+          }
+
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'secondary-modal-btn';
+          retryBtn.textContent = '🔄 重新挑戰本關';
+          retryBtn.addEventListener('click', function () {
+            initLevel(currentLevel);
+          });
+          modalBtnGroupEl.appendChild(retryBtn);
+
+          gameModalEl.classList.remove('hidden');
+        }
+      }
+
+      // 綁定三大救場道具按鈕
+      moveOutBtn.addEventListener('click', handleMoveOutThree);
+      undoBtn.addEventListener('click', handleUndo);
+      shuffleBtn.addEventListener('click', handleShuffleBoard);
+
+      // 頁面載入立即啟動第 1 關
+      initLevel(1);
+    })();
+  </script>
+</body>
+</html>
