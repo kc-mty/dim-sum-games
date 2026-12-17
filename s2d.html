@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>一盅兩件・茶樓益智樂</title>
     <!-- 引入 Tailwind CSS 以輔助響應式排版 -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,6 +12,96 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     
     <style>
+        /* 備用基礎樣式：確保即使完全離線或外部 Tailwind CDN 載入失敗，彈窗隱藏、排版與按鈕也不會跑版或卡死 */
+        .hidden {
+            display: none !important;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-col {
+            flex-direction: column;
+        }
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+        .items-center {
+            align-items: center;
+        }
+        .justify-center {
+            justify-content: center;
+        }
+        .justify-between {
+            justify-content: space-between;
+        }
+        .grid {
+            display: grid;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .max-w-4xl {
+            max-width: 56rem;
+        }
+        .max-w-2xl {
+            max-width: 42rem;
+        }
+        .max-w-xl {
+            max-width: 36rem;
+        }
+        .max-w-lg {
+            max-width: 32rem;
+        }
+        .max-w-md {
+            max-width: 28rem;
+        }
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .gap-2 {
+            gap: 0.5rem;
+        }
+        .gap-3 {
+            gap: 0.75rem;
+        }
+        .gap-4 {
+            gap: 1rem;
+        }
+        .gap-5 {
+            gap: 1.25rem;
+        }
+        .fixed {
+            position: fixed;
+        }
+        .inset-0 {
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+        }
+        .z-40 {
+            z-index: 40;
+        }
+        .z-50 {
+            z-index: 50;
+        }
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .grid-cols-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .grid-cols-6 {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+
         /* 全域設定：暖米色宣紙質感背景、高對比深啡色文字、特大基礎字體 */
         :root {
             --bg-paper: #FDF6E7;
@@ -28,11 +118,10 @@
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
-            user-select: none;
         }
 
         body {
-            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Microsoft JhengHei', 'PingFang TC', sans-serif;
             background-color: var(--bg-paper);
             /* 微妙的宣紙纖維與茶樓窗花底紋 */
             background-image: 
@@ -47,6 +136,13 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+        }
+
+        /* 僅在遊戲互動元素上防止長按反白文字，並消除手機點擊延遲 */
+        .btn-senior, .memory-card, .m3-cell {
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
         }
 
         /* 懷舊茶樓紅木邊框與立體按鈕質感 */
@@ -253,16 +349,16 @@
 
         /* SVG 點心圖案縮放自適應 */
         .dimsum-svg {
-            width: 68%;
-            height: 68%;
-            max-width: 72px;
-            max-height: 72px;
-            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+            width: 72%;
+            height: 72%;
+            max-width: 76px;
+            max-height: 76px;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.16));
         }
 
         .m3-cell .dimsum-svg {
-            width: 62%;
-            height: 62%;
+            width: 66%;
+            height: 66%;
         }
 
         /* --- 茶樓三連消：循環動畫微示範樣式 --- */
@@ -301,7 +397,7 @@
 
         #demo-pointer {
             position: absolute;
-            font-size: 2.3rem;
+            font-size: 2.1rem;
             pointer-events: none;
             z-index: 20;
             transition: left 0.45s cubic-bezier(0.25, 1, 0.5, 1), top 0.45s cubic-bezier(0.25, 1, 0.5, 1), transform 0.15s ease, opacity 0.25s ease;
@@ -378,10 +474,10 @@
                     </div>
                     <div class="space-y-3">
                         <button onclick="startMemoryGame('easy')" class="btn-senior btn-primary-red w-full py-4 px-4 text-xl sm:text-2xl">
-                            <span>🌟 輕鬆玩（12張牌）</span>
+                            <span>🌟 輕鬆玩（8張牌）</span>
                         </button>
                         <button onclick="startMemoryGame('hard')" class="btn-senior btn-cream w-full py-3.5 px-4 text-lg sm:text-xl">
-                            <span>🔥 挑戰版（16張牌）</span>
+                            <span>🔥 挑戰版（12張牌）</span>
                         </button>
                     </div>
                 </div>
@@ -452,6 +548,9 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3 mx-auto sm:ml-auto sm:mr-0">
+                    <button id="btn-m3-finish" onclick="finishRelaxedMatch3()" class="btn-senior btn-gold px-4 py-2.5 text-lg sm:text-xl hidden">
+                        <span>🏁 埋單結算</span>
+                    </button>
                     <button onclick="requestRestartMatch3()" class="btn-senior btn-cream px-4 py-2.5 text-lg sm:text-xl">
                         <span>🔄 重新開局</span>
                     </button>
@@ -491,39 +590,39 @@
 
     </main>
 
-    <!-- ==================== 茶樓三連消：開局前說明與動態微示範彈窗 ==================== -->
-    <div id="modal-m3-intro" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-3 sm:p-4">
-        <div class="wood-panel max-w-xl w-full p-5 sm:p-7 max-h-[94vh] overflow-y-auto text-center">
-            <div id="m3-intro-badge" class="inline-block bg-[#E3F3EC] border-2 border-[#2E7D5B] text-[#1B4F39] px-4 py-1 rounded-full text-lg font-bold mb-2">
+    <!-- ==================== 茶樓三連消：開局前說明與動態微示範彈窗（緊湊高度優化） ==================== -->
+    <div id="modal-m3-intro" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-2.5 sm:p-4">
+        <div class="wood-panel max-w-xl w-full p-4 sm:p-6 max-h-[96vh] overflow-y-auto text-center">
+            <div id="m3-intro-badge" class="inline-block bg-[#E3F3EC] border-2 border-[#2E7D5B] text-[#1B4F39] px-3.5 py-0.5 rounded-full text-base sm:text-lg font-bold mb-1.5">
                 ⏱️ 限時 90 秒挑戰
             </div>
-            <h2 class="text-3xl sm:text-4xl font-black text-[#236649] mb-3">🫖 茶樓三連消・點樣玩？</h2>
+            <h2 class="text-2xl sm:text-3xl font-black text-[#236649] mb-2">🫖 茶樓三連消・點樣玩？</h2>
 
             <!-- 簡明規則重點 -->
-            <ul id="m3-intro-rules" class="text-left bg-[#F2FBF7] border-2 border-[#2E7D5B] rounded-2xl p-4 space-y-2 text-lg sm:text-xl font-bold text-[#1D3B2E] mb-4">
+            <ul id="m3-intro-rules" class="text-left bg-[#F2FBF7] border-2 border-[#2E7D5B] rounded-2xl p-3 space-y-1 text-base sm:text-lg font-bold text-[#1D3B2E] mb-3">
                 <li>1️⃣ 先<strong>點一下</strong>想移動嘅點心，再<strong>點一下</strong>相鄰點心交換。</li>
                 <li>2️⃣ 橫排或直排連成 <strong>3 個一樣</strong>就會自動消除得分！</li>
                 <li id="m3-intro-rule-mode">3️⃣ 限時 <strong>90 秒</strong>，每 <strong>500 分</strong>升一級茶樓稱號，撳下面大掣開始計時！</li>
             </ul>
 
             <!-- 循環視覺微示範區 (3x3 迷你棋盤 + 手指動畫) -->
-            <div class="bg-[#EAD7BE] border-4 border-[#8B4513] rounded-2xl p-3 sm:p-4 mb-5">
-                <div id="demo-caption" class="text-lg sm:text-xl font-black text-[#5C2C16] mb-2.5 min-h-[1.75rem]">
+            <div class="bg-[#EAD7BE] border-4 border-[#8B4513] rounded-2xl p-2.5 sm:p-3 mb-3.5">
+                <div id="demo-caption" class="text-base sm:text-lg font-black text-[#5C2C16] mb-2 min-h-[1.5rem]">
                     👀 示範：點選「蝦餃」準備交換...
                 </div>
-                <div id="demo-board-wrap" class="relative w-56 sm:w-64 mx-auto">
-                    <div id="demo-grid" class="grid grid-cols-3 gap-2">
+                <div id="demo-board-wrap" class="relative w-48 sm:w-56 mx-auto">
+                    <div id="demo-grid" class="grid grid-cols-3 gap-1.5 sm:gap-2">
                         <!-- 由 JS 動態渲染示範格 -->
                     </div>
                     <div id="demo-pointer" aria-hidden="true">👆</div>
                 </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <button id="btn-m3-start-confirm" onclick="confirmStartMatch3Timer()" class="btn-senior btn-primary-jade px-8 py-4 text-2xl sm:text-3xl flex-1">
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <button id="btn-m3-start-confirm" onclick="confirmStartMatch3Timer()" class="btn-senior btn-primary-jade px-6 py-3 sm:py-3.5 text-xl sm:text-2xl flex-1">
                     <span>▶ 開始計時遊玩</span>
                 </button>
-                <button onclick="cancelMatch3Intro()" class="btn-senior btn-cream px-5 py-4 text-xl">
+                <button onclick="cancelMatch3Intro()" class="btn-senior btn-cream px-4 py-3 sm:py-3.5 text-lg sm:text-xl">
                     <span>🔄 更換其他遊戲</span>
                 </button>
             </div>
@@ -609,102 +708,103 @@
     <!-- ==================== JavaScript 核心遊戲與音效邏輯 ==================== -->
     <script>
         /**
-         * 1. 點心資料庫：內建高對比度、圓潤清晰的專屬 SVG 圖案與大字標籤
-         * 確保長者即使視力較弱，也能透過形狀、顏色與文字輕鬆區分每一款點心
+         * 1. 點心資料庫：高對比度、色系完全獨立、粗邊框的專屬 SVG 圖案（專為長者視覺辨識優化）
+         * 蝦餃(鮮桃紅) / 燒賣(亮金黃) / 叉燒包(深寶藍配白包紅餡) / 蛋撻(橙啡配亮黃) / 普洱壺(翠綠色) / 腸粉(深紫色)
          */
         const DIM_SUM_ITEMS = [
             {
                 id: 'hargow',
                 name: '蝦餃',
-                color: '#E67E22',
+                color: '#C2185B', // 鮮桃紅（與黃、綠、藍完全區分）
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <ellipse cx="50" cy="76" rx="40" ry="12" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
-                        <path d="M18,66 C18,34 82,34 82,66 C82,74 18,74 18,66 Z" fill="#FFF8F0" stroke="#D35400" stroke-width="4"/>
-                        <path d="M26,64 C32,48 68,48 74,64" fill="#FF8A65" opacity="0.65"/>
-                        <path d="M32,42 Q36,54 34,66 M44,39 Q46,54 45,67 M56,39 Q54,54 55,67 M68,42 Q64,54 66,66" stroke="#E67E22" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="50" cy="78" rx="42" ry="12" fill="#880E4F" stroke="#4A002A" stroke-width="3.5"/>
+                        <path d="M16,66 C16,28 84,28 84,66 C84,76 16,76 16,66 Z" fill="#FFD1E3" stroke="#C2185B" stroke-width="5"/>
+                        <path d="M26,64 C34,44 66,44 74,64" fill="#FF4081" opacity="0.75"/>
+                        <path d="M31,38 Q36,52 34,67 M44,35 Q46,52 45,68 M56,35 Q54,52 55,68 M69,38 Q64,52 66,67" stroke="#880E4F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
                       </svg>`
             },
             {
                 id: 'siumai',
                 name: '燒賣',
-                color: '#F1C40F',
+                color: '#B86E00', // 亮金黃配深啡框
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <ellipse cx="50" cy="78" rx="38" ry="11" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
-                        <path d="M26,42 L30,72 C30,77 70,77 70,72 L74,42 Z" fill="#F4D03F" stroke="#B7950B" stroke-width="4" stroke-linejoin="round"/>
-                        <ellipse cx="50" cy="42" rx="24" ry="10" fill="#F9E79F" stroke="#B7950B" stroke-width="3"/>
-                        <circle cx="50" cy="41" r="7" fill="#E74C3C"/>
-                        <path d="M38,48 L39,68 M50,50 L50,70 M62,48 L61,68" stroke="#D4AC0D" stroke-width="2.5" stroke-linecap="round"/>
+                        <ellipse cx="50" cy="80" rx="40" ry="11" fill="#5D4037" stroke="#2D180C" stroke-width="3.5"/>
+                        <path d="M23,38 L28,74 C28,79 72,79 72,74 L77,38 Z" fill="#FFD600" stroke="#7A4F00" stroke-width="5" stroke-linejoin="round"/>
+                        <ellipse cx="50" cy="38" rx="27" ry="11" fill="#FFF176" stroke="#7A4F00" stroke-width="4"/>
+                        <circle cx="50" cy="37" r="9" fill="#D50000" stroke="#7F0000" stroke-width="2.5"/>
+                        <path d="M37,46 L38,70 M50,48 L50,72 M63,46 L62,70" stroke="#B86E00" stroke-width="3" stroke-linecap="round"/>
                       </svg>`
             },
             {
                 id: 'bun',
                 name: '叉燒包',
-                color: '#C0392B',
+                color: '#B71C1C', // 深大紅配純白大包
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <ellipse cx="50" cy="78" rx="40" ry="11" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
-                        <path d="M18,68 C15,40 35,24 50,24 C65,24 85,40 82,68 C82,75 18,75 18,68 Z" fill="#FFFFFF" stroke="#8D6E63" stroke-width="4"/>
-                        <path d="M50,24 L42,42 L50,37 L58,42 Z" fill="#B8332A"/>
-                        <path d="M36,36 Q50,48 64,36" stroke="#A1887F" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="50" cy="79" rx="42" ry="12" fill="#1565C0" stroke="#0D47A1" stroke-width="3.5"/>
+                        <path d="M16,69 C13,34 33,18 50,18 C67,18 87,34 84,69 C84,77 16,77 16,69 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="5"/>
+                        <path d="M50,18 L39,42 L50,36 L61,42 Z" fill="#D50000" stroke="#7F0000" stroke-width="2.5"/>
+                        <path d="M32,34 Q50,50 68,34" stroke="#1565C0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
                       </svg>`
             },
             {
                 id: 'eggtart',
                 name: '蛋撻',
-                color: '#D98A1C',
+                color: '#5D3400', // 深烘培啡皮配橙黃蛋心
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <polygon points="18,46 82,46 72,76 28,76" fill="#E59866" stroke="#873600" stroke-width="4" stroke-linejoin="round"/>
-                        <ellipse cx="50" cy="46" rx="34" ry="13" fill="#F8C471" stroke="#873600" stroke-width="4"/>
-                        <ellipse cx="50" cy="46" rx="25" ry="9" fill="#F1C40F"/>
-                        <ellipse cx="43" cy="44" rx="8" ry="3" fill="#FFF9C4" opacity="0.8"/>
+                        <polygon points="14,44 86,44 74,80 26,80" fill="#8D4E1A" stroke="#3E1F00" stroke-width="5" stroke-linejoin="round"/>
+                        <ellipse cx="50" cy="44" rx="36" ry="15" fill="#A0522D" stroke="#3E1F00" stroke-width="5"/>
+                        <ellipse cx="50" cy="44" rx="26" ry="10" fill="#FF9100"/>
+                        <ellipse cx="42" cy="42" rx="9" ry="3.5" fill="#FFF9C4"/>
+                        <path d="M32,58 L36,74 M50,59 L50,75 M68,58 L64,74" stroke="#3E1F00" stroke-width="3" stroke-linecap="round"/>
                       </svg>`
             },
             {
                 id: 'teapot',
                 name: '普洱壺',
-                color: '#2E7D5B',
+                color: '#00695C', // 翠綠色茶壺（獨立綠色系）
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <path d="M74,44 C90,44 90,68 72,68" fill="none" stroke="#1E563E" stroke-width="6" stroke-linecap="round"/>
-                        <path d="M26,56 L12,42 L18,38 L30,48" fill="#2E7D5B" stroke="#1E563E" stroke-width="3.5" stroke-linejoin="round"/>
-                        <ellipse cx="50" cy="58" rx="26" ry="21" fill="#2E7D5B" stroke="#1E563E" stroke-width="4"/>
-                        <ellipse cx="50" cy="39" rx="16" ry="6" fill="#52BE80" stroke="#1E563E" stroke-width="3"/>
-                        <circle cx="50" cy="31" r="5" fill="#D98A1C" stroke="#1E563E" stroke-width="2.5"/>
+                        <path d="M74,44 C92,44 92,72 72,72" fill="none" stroke="#004D40" stroke-width="7.5" stroke-linecap="round"/>
+                        <path d="M26,56 L9,40 L16,33 L31,46" fill="#00897B" stroke="#004D40" stroke-width="4" stroke-linejoin="round"/>
+                        <ellipse cx="50" cy="59" rx="27" ry="23" fill="#00897B" stroke="#004D40" stroke-width="5"/>
+                        <ellipse cx="50" cy="38" rx="17" ry="7" fill="#64FFDA" stroke="#004D40" stroke-width="3.5"/>
+                        <circle cx="50" cy="28" r="6" fill="#FFD600" stroke="#004D40" stroke-width="3"/>
                       </svg>`
             },
             {
                 id: 'cheungfun',
                 name: '腸粉',
-                color: '#8E44AD',
+                color: '#6A1B9A', // 深紫色碟配鮮蔥白腸粉
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <ellipse cx="50" cy="64" rx="42" ry="20" fill="#FDFEFE" stroke="#5D6D7E" stroke-width="4"/>
-                        <rect x="22" y="48" width="56" height="14" rx="7" fill="#F8F9F9" stroke="#7F8C8D" stroke-width="3"/>
-                        <rect x="24" y="60" width="52" height="14" rx="7" fill="#F8F9F9" stroke="#7F8C8D" stroke-width="3"/>
-                        <path d="M28,55 Q50,62 72,55 M30,67 Q50,74 70,67" stroke="#6E2C00" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-                        <circle cx="42" cy="54" r="2.5" fill="#27AE60"/>
-                        <circle cx="58" cy="66" r="2.5" fill="#27AE60"/>
+                        <ellipse cx="50" cy="64" rx="44" ry="22" fill="#E1BEE7" stroke="#6A1B9A" stroke-width="5"/>
+                        <rect x="19" y="45" width="62" height="16" rx="8" fill="#FFFFFF" stroke="#4A148C" stroke-width="4"/>
+                        <rect x="22" y="59" width="56" height="16" rx="8" fill="#FFFFFF" stroke="#4A148C" stroke-width="4"/>
+                        <path d="M27,53 Q50,61 73,53 M29,67 Q50,75 71,67" stroke="#4A148C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <circle cx="40" cy="52" r="3.5" fill="#00C853"/>
+                        <circle cx="60" cy="66" r="3.5" fill="#00C853"/>
                       </svg>`
             },
             {
                 id: 'turnipcake',
                 name: '蘿蔔糕',
-                color: '#CA6F1E',
+                color: '#BF360C', // 深焦橙紅
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <ellipse cx="50" cy="77" rx="40" ry="11" fill="#D7CCC8" stroke="#6D4C41" stroke-width="3"/>
-                        <rect x="22" y="46" width="38" height="24" rx="5" fill="#F9E79F" stroke="#9C640C" stroke-width="3.5"/>
-                        <rect x="40" y="52" width="38" height="24" rx="5" fill="#FCF3CF" stroke="#9C640C" stroke-width="3.5"/>
-                        <path d="M27,54 L36,64 M48,59 L58,69 M64,61 L71,68" stroke="#D35400" stroke-width="3" stroke-linecap="round"/>
-                        <circle cx="54" cy="64" r="2.5" fill="#27AE60"/>
-                        <circle cx="66" cy="58" r="2.5" fill="#C0392B"/>
+                        <ellipse cx="50" cy="78" rx="42" ry="12" fill="#4E342E" stroke="#2D180C" stroke-width="3.5"/>
+                        <rect x="19" y="43" width="40" height="27" rx="5" fill="#FFE0B2" stroke="#BF360C" stroke-width="4.5"/>
+                        <rect x="39" y="50" width="42" height="27" rx="5" fill="#FFCC80" stroke="#BF360C" stroke-width="4.5"/>
+                        <path d="M26,52 L36,63 M48,58 L58,69 M65,60 L73,69" stroke="#D84315" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="53" cy="62" r="3.5" fill="#00C853"/>
+                        <circle cx="66" cy="57" r="3.5" fill="#D50000"/>
                       </svg>`
             },
             {
                 id: 'phoenixclaw',
                 name: '鳳爪',
-                color: '#A93226',
+                color: '#8E0000', // 深醬紅
                 svg: `<svg viewBox="0 0 100 100" class="dimsum-svg">
-                        <ellipse cx="50" cy="72" rx="40" ry="16" fill="#FFFDF9" stroke="#6D4C41" stroke-width="4"/>
-                        <path d="M32,68 L48,54 L68,66 M48,54 L48,40 M48,54 L34,46 M48,54 L62,46" stroke="#B03A2E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                        <circle cx="42" cy="66" r="3" fill="#E74C3C"/>
-                        <circle cx="58" cy="64" r="3" fill="#E74C3C"/>
+                        <ellipse cx="50" cy="72" rx="42" ry="18" fill="#FFFDF9" stroke="#3E2723" stroke-width="5"/>
+                        <path d="M30,68 L48,53 L70,66 M48,53 L48,36 M48,53 L32,44 M48,53 L64,44" stroke="#B71C1C" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <circle cx="40" cy="66" r="4" fill="#FF6D00"/>
+                        <circle cx="59" cy="64" r="4" fill="#FF6D00"/>
                       </svg>`
             }
         ];
@@ -736,7 +836,6 @@
             }
         }
 
-        // 手機瀏覽器音效自動播放解鎖：玩家首次點擊或觸碰畫面任何位置時，於背景靜默解鎖 AudioContext
         function unlockAudioOnFirstInteraction() {
             initAudio();
             if (audioCtx && audioCtx.state === 'running') {
@@ -777,15 +876,14 @@
             click: () => playTone(520, 'sine', 0.1, 0, 0.15),
             flip: () => playTone(440, 'triangle', 0.12, 0, 0.15),
             match: () => {
-                playTone(523.25, 'sine', 0.16, 0, 0.2);     // C5
-                playTone(659.25, 'sine', 0.22, 0.11, 0.22); // E5
+                playTone(523.25, 'sine', 0.16, 0, 0.2);
+                playTone(659.25, 'sine', 0.22, 0.11, 0.22);
             },
             mismatch: () => {
                 playTone(330, 'sine', 0.15, 0, 0.12);
                 playTone(293.66, 'sine', 0.2, 0.12, 0.12);
             },
             win: () => {
-                // 傳統五聲音階喜慶旋律：Do Re Mi Sol La Do
                 const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
                 notes.forEach((n, idx) => {
                     playTone(n, 'triangle', 0.25, idx * 0.11, 0.22);
@@ -810,7 +908,7 @@
         /**
          * 3. 畫面切換與提示橫幅控制
          */
-        let currentMode = 'home'; // 'home' | 'memory' | 'match3'
+        let currentMode = 'home';
 
         function showScreen(screenName) {
             currentMode = screenName;
@@ -836,7 +934,6 @@
             }
         }
 
-        // 二次確認彈窗邏輯（防止長者誤觸離開或重洗）
         let pendingConfirmAction = null;
 
         function openConfirmModal(message, onConfirm) {
@@ -926,7 +1023,7 @@
          * 4. 模式一：點心對對碰（記憶翻牌配對）
          */
         let memState = {
-            difficulty: 'easy', // 'easy' (6 pairs) | 'hard' (8 pairs)
+            difficulty: 'easy',
             cards: [],
             flippedIndices: [],
             matchedCount: 0,
@@ -952,14 +1049,13 @@
             SFX.click();
             clearMemoryTimers();
             memState.difficulty = difficulty;
-            memState.totalPairs = difficulty === 'easy' ? 6 : 8;
+            memState.totalPairs = difficulty === 'easy' ? 4 : 6;
             memState.matchedCount = 0;
             memState.moves = 0;
             memState.flippedIndices = [];
             memState.peeksRemaining = 2;
-            memState.isLocked = true; // 開局先亮牌 3 秒期間鎖定點擊
+            memState.isLocked = true;
 
-            // 挑選點心並成對洗牌（開局先全部正面展示 3 秒）
             const selectedItems = DIM_SUM_ITEMS.slice(0, memState.totalPairs);
             const deck = [...selectedItems, ...selectedItems].map((item, index) => ({
                 uid: index,
@@ -968,7 +1064,6 @@
                 matched: false
             }));
 
-            // Fisher-Yates 洗牌演算法
             for (let i = deck.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -980,7 +1075,6 @@
             updatePeekButtonUI();
             renderMemoryGrid();
 
-            // 開局 3 秒記憶倒數提示（不扣偷睇次數）
             document.getElementById('mem-status-bar').textContent = '👀 記住點心位置喔！3 秒後開始...';
             scheduleMemory(() => {
                 if (currentMode === 'memory' && memState.isLocked) {
@@ -1033,11 +1127,10 @@
             const grid = document.getElementById('memory-grid');
             grid.innerHTML = '';
 
-            // 輕鬆版用 3x4 或 4x3，挑戰版用 4x4
             if (memState.difficulty === 'easy') {
-                grid.className = 'grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-2xl mx-auto';
+                grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-2xl mx-auto';
             } else {
-                grid.className = 'grid grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-2xl mx-auto';
+                grid.className = 'grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-2xl mx-auto';
             }
 
             memState.cards.forEach((card, index) => {
@@ -1086,8 +1179,8 @@
                 const card2 = memState.cards[idx2];
 
                 if (card1.item.id === card2.item.id) {
-                    // 配對成功
-                    setTimeout(() => {
+                    scheduleMemory(() => {
+                        if (currentMode !== 'memory') return;
                         SFX.match();
                         card1.matched = true;
                         card2.matched = true;
@@ -1106,9 +1199,9 @@
                         showToast(praise);
                         document.getElementById('mem-status-bar').textContent = `配對成功！${praise}`;
 
-                        // 檢查是否全部配對完成
                         if (memState.matchedCount === memState.totalPairs) {
-                            setTimeout(() => {
+                            scheduleMemory(() => {
+                                if (currentMode !== 'memory') return;
                                 SFX.win();
                                 const rating = memState.moves <= memState.totalPairs + 3 ? '超強記憶王' : '心水清茶客';
                                 openWinModal(
@@ -1124,9 +1217,9 @@
                         }
                     }, 350);
                 } else {
-                    // 配對不相同：給予充足時間（1.35秒）讓長者看清楚兩張牌的位置
                     document.getElementById('mem-status-bar').textContent = '兩張唔一樣喎，記住佢哋嘅位置再試過！';
                     scheduleMemory(() => {
+                        if (currentMode !== 'memory') return;
                         SFX.mismatch();
                         card1.flipped = false;
                         card2.flipped = false;
@@ -1144,7 +1237,6 @@
             }
         }
 
-        // 貼心「偷睇2秒」功能：觸發前先蓋回目前單張翻開的牌；2秒後僅蓋回尚未配對成功的牌
         function peekMemoryCards() {
             if (memState.isLocked || memState.peeksRemaining <= 0) return;
             SFX.click();
@@ -1154,7 +1246,6 @@
 
             const cardEls = document.querySelectorAll('.memory-card');
 
-            // 步驟 1：若有單張已翻開但未配對的牌，先蓋回避免狀態衝突
             let hadSingleFlipped = false;
             if (memState.flippedIndices.length > 0) {
                 hadSingleFlipped = true;
@@ -1198,14 +1289,13 @@
         }
 
         /**
-         * 5. 模式二：茶樓三連消（支援「輕鬆嘆茶版不限時」與「限時90秒挑戰版」）
+         * 5. 模式二：茶樓三連消
          */
         const M3_SIZE = 6;
-        const M3_TYPES = DIM_SUM_ITEMS.slice(0, 5); // 5種最經典易辨認點心：蝦餃、燒賣、叉燒包、蛋撻、普洱壺
+        const M3_TYPES = DIM_SUM_ITEMS.slice(0, 5);
         const M3_ROUND_SECONDS = 90;
-        const M3_IDLE_HINT_MS = 10000; // 10秒無動作自動發光跳動提示
+        const M3_IDLE_HINT_MS = 10000;
 
-        // 按分數設定茶樓稱號等級（每 500 分一級，2500+ 為最高級）
         const M3_RANKS = [
             { min: 0,    title: '飲茶新手',     icon: '🌱' },
             { min: 500,  title: '茶樓熟客',     icon: '🍵' },
@@ -1226,7 +1316,7 @@
         }
 
         let m3State = {
-            mode: 'timed', // 'relaxed' (不限時慢慢玩) | 'timed' (限時90秒)
+            mode: 'timed',
             score: 0,
             moves: 0,
             timeLeft: M3_ROUND_SECONDS,
@@ -1234,8 +1324,8 @@
             idleHintTimer: null,
             hintCells: [],
             isPlaying: false,
-            board: [], // 6x6 二維陣列存放點心物件
-            selected: null, // { r, c }
+            board: [],
+            selected: null,
             isBusy: false,
             currentRankTitle: M3_RANKS[0].title
         };
@@ -1257,18 +1347,25 @@
             m3State.hintCells = [];
             m3State.currentRankTitle = M3_RANKS[0].title;
 
+            const finishBtn = document.getElementById('btn-m3-finish');
+            if (finishBtn) {
+                if (m3State.mode === 'relaxed') {
+                    finishBtn.classList.remove('hidden');
+                } else {
+                    finishBtn.classList.add('hidden');
+                }
+            }
+
             showScreen('match3');
-            initMatch3Board(); // 每次開局或重玩都產生全新隨機棋盤（過濾開局三連並保證有步可走）
+            initMatch3Board();
             updateMatch3TimerUI();
             updateMatch3UI();
             renderMatch3Grid();
 
-            // 教學彈窗未關閉前先隱藏背景提示列，並鎖定棋盤點擊
             const statusBar = document.getElementById('m3-status-bar');
             statusBar.textContent = '請先按下方綠色按鈕開始遊戲！';
             statusBar.classList.add('opacity-60');
 
-            // 每次進入或重玩時，先展示說明及循環微示範，點擊後才啟動操作與計時
             openMatch3IntroModal();
         }
 
@@ -1280,6 +1377,29 @@
             }
         }
 
+        function finishRelaxedMatch3() {
+            if (m3State.isBusy) return;
+            SFX.click();
+            stopMatch3Timer();
+            stopMatch3IdleHint();
+            m3State.isPlaying = false;
+            m3State.selected = null;
+            renderMatch3Grid();
+            SFX.win();
+
+            const finalRank = getMatch3Rank(m3State.score);
+            openWinModal(
+                '🫖 茶樓埋單・本局成績表',
+                `<div class="bg-[#FFF9EE] border-2 border-[#D98A1C] rounded-2xl p-4 space-y-2 text-left sm:text-center">
+                    <div>🏆 本局總得分：<strong>${m3State.score} 分</strong></div>
+                    <div>🎖️ 獲得稱號：<strong>【${finalRank.icon} ${finalRank.title}】</strong></div>
+                    <div>👣 總移動步數：<strong>${m3State.moves} 步</strong></div>
+                </div>`,
+                () => startMatch3Game(m3State.mode),
+                '▶ 再玩一局'
+            );
+        }
+
         function openMatch3IntroModal() {
             const isRelaxed = m3State.mode === 'relaxed';
             const badgeEl = document.getElementById('m3-intro-badge');
@@ -1288,7 +1408,7 @@
 
             if (isRelaxed) {
                 badgeEl.textContent = '☕ 輕鬆嘆茶版（不限時・慢慢玩）';
-                ruleModeEl.innerHTML = '3️⃣ <strong>唔限時間</strong>，每 <strong>500 分</strong>升一級茶樓稱號，撳下面大掣開始遊戲！';
+                ruleModeEl.innerHTML = '3️⃣ <strong>唔限時間</strong>，每 <strong>500 分</strong>升一級茶樓稱號，隨時可按<strong>「🏁 埋單結算」</strong>睇成績！';
                 startBtnEl.innerHTML = '<span>▶ 開始輕鬆遊玩</span>';
             } else {
                 badgeEl.textContent = '⏱️ 限時 90 秒挑戰版';
@@ -1309,7 +1429,6 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
 
-            // 教學彈窗關閉後才解除背景提示列鎖定並啟動操作
             const statusBar = document.getElementById('m3-status-bar');
             statusBar.classList.remove('opacity-60');
             statusBar.textContent = '先點選一個點心，再點選旁邊嘅點心交換！';
@@ -1330,7 +1449,6 @@
             goHome();
         }
 
-        // 10秒無動作自動發光跳動提示管理
         function stopMatch3IdleHint() {
             if (m3State.idleHintTimer) {
                 clearTimeout(m3State.idleHintTimer);
@@ -1439,18 +1557,15 @@
         }
 
         function initMatch3Board() {
-            // 生成初始 6x6 隨機棋盤，確保開局不會直接有三連且至少有一步可走
             let valid = false;
             while (!valid) {
                 m3State.board = Array.from({ length: M3_SIZE }, () => Array(M3_SIZE).fill(null));
                 for (let r = 0; r < M3_SIZE; r++) {
                     for (let c = 0; c < M3_SIZE; c++) {
                         let candidates = [...M3_TYPES];
-                        // 避免左邊連續兩個相同
                         if (c >= 2 && m3State.board[r][c - 1].id === m3State.board[r][c - 2].id) {
                             candidates = candidates.filter(t => t.id !== m3State.board[r][c - 1].id);
                         }
-                        // 避免上方連續兩個相同
                         if (r >= 2 && m3State.board[r - 1][c].id === m3State.board[r - 2][c].id) {
                             candidates = candidates.filter(t => t.id !== m3State.board[r - 1][c].id);
                         }
@@ -1475,7 +1590,6 @@
                 badgeEl.textContent = `${rank.icon} ${rank.title}`;
             }
 
-            // 檢查是否剛晉升至新稱號
             if (rank.title !== m3State.currentRankTitle) {
                 m3State.currentRankTitle = rank.title;
                 showToast(`恭喜升級：${rank.icon} ${rank.title}！`);
@@ -1505,10 +1619,7 @@
                         `;
                     }
 
-                    // 點擊互動（最適合長者單指點擊）
                     cell.addEventListener('click', () => handleMatch3CellClick(r, c));
-
-                    // 同時支援觸控滑動手勢
                     addSwipeSupport(cell, r, c);
 
                     grid.appendChild(cell);
@@ -1516,7 +1627,6 @@
             }
         }
 
-        // 支援觸控滑動交換相鄰格子
         function addSwipeSupport(element, r, c) {
             let startX = 0, startY = 0;
             element.addEventListener('touchstart', (e) => {
@@ -1530,7 +1640,7 @@
                 if (!m3State.isPlaying || m3State.isBusy || e.changedTouches.length === 0) return;
                 const dx = e.changedTouches[0].clientX - startX;
                 const dy = e.changedTouches[0].clientY - startY;
-                const threshold = 28; // 滑動閾值
+                const threshold = 28;
 
                 if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
                     let targetR = r, targetC = c;
@@ -1561,7 +1671,6 @@
 
             const { r: sr, c: sc } = m3State.selected;
 
-            // 點擊同一格則取消選取
             if (sr === r && sc === c) {
                 SFX.click();
                 m3State.selected = null;
@@ -1570,10 +1679,8 @@
                 return;
             }
 
-            // 檢查是否為上下左右相鄰格子
             const isAdjacent = Math.abs(sr - r) + Math.abs(sc - c) === 1;
             if (!isAdjacent) {
-                // 若點了不相關的另一格，直接改為選取新格子（減少長者誤觸困擾）
                 SFX.click();
                 m3State.selected = { r, c };
                 renderMatch3Grid();
@@ -1582,7 +1689,6 @@
                 return;
             }
 
-            // 執行交換檢查
             attemptSwap(sr, sc, r, c);
         }
 
@@ -1591,7 +1697,6 @@
             m3State.isBusy = true;
             m3State.selected = null;
 
-            // 交換數據
             const temp = m3State.board[r1][c1];
             m3State.board[r1][c1] = m3State.board[r2][c2];
             m3State.board[r2][c2] = temp;
@@ -1599,7 +1704,6 @@
 
             const matches = findAllMatches();
             if (matches.length === 0) {
-                // 無三連，溫和提示並換回來
                 SFX.mismatch();
                 document.getElementById('m3-status-bar').textContent = '呢步未能連成 3 個一樣，換返轉頭再試過！';
                 await sleep(360);
@@ -1611,12 +1715,10 @@
                 return;
             }
 
-            // 有效移動！增加步數並進入連鎖消除循環
             m3State.moves++;
             updateMatch3UI();
             await processMatchCascade(matches);
 
-            // 每次掉落後自動偵測是否無步可走，若死局則自動洗牌並提示
             if (findValidMove() === null && m3State.isPlaying) {
                 showToast('無步可走，茶樓幫您免費重新洗牌！');
                 document.getElementById('m3-status-bar').textContent = '🔄 無步可走，茶樓幫您免費重新洗牌！';
@@ -1635,13 +1737,11 @@
 
             while (currentMatches.length > 0) {
                 SFX.match();
-                // 標記消除動畫
                 currentMatches.forEach(({ r, c }) => {
                     const cell = document.querySelector(`.m3-cell[data-r="${r}"][data-c="${c}"]`);
                     if (cell) cell.classList.add('clearing');
                 });
 
-                // 計算得分（每個點心 20 分，連鎖額外加分）
                 const gained = currentMatches.length * 20 * combo;
                 m3State.score += gained;
                 updateMatch3UI();
@@ -1652,12 +1752,10 @@
 
                 await sleep(380);
 
-                // 清空已消除位置
                 currentMatches.forEach(({ r, c }) => {
                     m3State.board[r][c] = null;
                 });
 
-                // 點心向下掉落並從頂部補充新點心
                 const droppingSet = new Set();
                 for (let c = 0; c < M3_SIZE; c++) {
                     let writeRow = M3_SIZE - 1;
@@ -1671,7 +1769,6 @@
                             writeRow--;
                         }
                     }
-                    // 頂部空位補上新點心
                     for (let r = writeRow; r >= 0; r--) {
                         m3State.board[r][c] = M3_TYPES[Math.floor(Math.random() * M3_TYPES.length)];
                         droppingSet.add(`${r},${c}`);
@@ -1681,7 +1778,6 @@
                 renderMatch3Grid(droppingSet);
                 await sleep(360);
 
-                // 檢查掉落後是否產生新的連鎖三連
                 currentMatches = findAllMatches();
                 combo++;
             }
@@ -1690,7 +1786,6 @@
         function findAllMatches() {
             const matchedSet = new Set();
 
-            // 橫向掃描
             for (let r = 0; r < M3_SIZE; r++) {
                 let c = 0;
                 while (c < M3_SIZE) {
@@ -1712,7 +1807,6 @@
                 }
             }
 
-            // 直向掃描
             for (let c = 0; c < M3_SIZE; c++) {
                 let r = 0;
                 while (r < M3_SIZE) {
@@ -1740,7 +1834,6 @@
             });
         }
 
-        // 尋找一組可行的交換位置（用於開局與死局檢測）
         function findValidMove() {
             const dirs = [[0, 1], [1, 0]];
             for (let r = 0; r < M3_SIZE; r++) {
@@ -1749,14 +1842,12 @@
                         const nr = r + dr;
                         const nc = c + dc;
                         if (nr < M3_SIZE && nc < M3_SIZE) {
-                            // 模擬交換
                             const temp = m3State.board[r][c];
                             m3State.board[r][c] = m3State.board[nr][nc];
                             m3State.board[nr][nc] = temp;
 
                             const hasMatch = findAllMatches().length > 0;
 
-                            // 還原
                             m3State.board[nr][nc] = m3State.board[r][c];
                             m3State.board[r][c] = temp;
 
@@ -1771,7 +1862,7 @@
         }
 
         /**
-         * 6. 茶樓三連消開局示範動畫循環 (3x3 迷你棋盤 + 手指點擊交換示範)
+         * 6. 茶樓三連消開局示範動畫循環
          */
         let demoTimerIds = [];
         let isDemoRunning = false;
@@ -1798,13 +1889,11 @@
         function runDemoCycle() {
             if (!isDemoRunning) return;
 
-            const hargow = DIM_SUM_ITEMS[0]; // 蝦餃
-            const siumai = DIM_SUM_ITEMS[1]; // 燒賣
-            const bun = DIM_SUM_ITEMS[2];    // 叉燒包
-            const tart = DIM_SUM_ITEMS[3];   // 蛋撻
+            const hargow = DIM_SUM_ITEMS[0];
+            const siumai = DIM_SUM_ITEMS[1];
+            const bun = DIM_SUM_ITEMS[2];
+            const tart = DIM_SUM_ITEMS[3];
 
-            // 初始 3x3 陣列：中間一排為 [蝦餃, 燒賣, 蝦餃]，上方中央為 [蝦餃]
-            // 示範將 (0,1) 蝦餃 與 (1,1) 燒賣 交換，令中間橫排連成 3 個蝦餃！
             const initialCells = [
                 siumai, hargow, bun,
                 hargow, siumai, hargow,
@@ -1851,19 +1940,16 @@
                 }
             }
 
-            // 步驟 0：重設初始盤面
             renderDemoCells(initialCells);
             if (captionEl) captionEl.textContent = '👀 示範：先點選上面嘅「蝦餃」...';
             scheduleDemo(() => movePointerToCell(1, false), 80);
 
-            // 步驟 1：手指點擊第 1 格（上方蝦餃）
             scheduleDemo(() => {
                 movePointerToCell(1, true);
                 renderDemoCells(initialCells, 1);
                 if (captionEl) captionEl.textContent = '👆 再點選下面相鄰嘅「燒賣」交換！';
             }, 850);
 
-            // 步驟 2：手指移至第 4 格（中央燒賣）並點擊交換
             scheduleDemo(() => {
                 movePointerToCell(4, false);
             }, 1550);
@@ -1877,7 +1963,6 @@
                 if (captionEl) captionEl.textContent = '✨ 橫排連成 3 個蝦餃，自動消除得分！';
             }, 2200);
 
-            // 步驟 3：三連消除閃爍消失
             scheduleDemo(() => {
                 const swappedCells = [...initialCells];
                 swappedCells[1] = siumai;
@@ -1886,7 +1971,6 @@
                 if (pointerEl) pointerEl.style.opacity = '0.35';
             }, 3200);
 
-            // 步驟 4：循環重播
             scheduleDemo(() => {
                 runDemoCycle();
             }, 4300);
